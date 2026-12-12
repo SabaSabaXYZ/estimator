@@ -1,0 +1,5 @@
+_deps/**
+compile_commands.json
+dist-linux/**
+dist-windows/**
+tags*
