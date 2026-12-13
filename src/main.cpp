@@ -1,10 +1,8 @@
 #include "gui.hpp"
 #include <limits>
 #include <wx/gbsizer.h>
-#include <wx/grid.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
-#include <wx/spinctrl.h>
 
 const int gap = 6;
 
@@ -64,31 +62,31 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   wxStaticBoxSizer *generalFieldSetSizer = new wxStaticBoxSizer(wxHORIZONTAL, panel, "General");
   wxStaticBoxSizer *addTaskFieldSetSizer = new wxStaticBoxSizer(wxHORIZONTAL, panel, "Add Task");
   wxGridBagSizer *addTaskGridBagSizer = new wxGridBagSizer(gap, gap);
-  wxSpinCtrl *bufferField = new wxSpinCtrl(panel, BUFFER_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
-  wxTextCtrl *descriptionField = new wxTextCtrl(panel, DESCRIPTION_FIELD);
-  wxSpinCtrl *hoursField = new wxSpinCtrl(panel, HOURS_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
+  m_bufferField = new wxSpinCtrl(panel, BUFFER_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
+  m_descriptionField = new wxTextCtrl(panel, DESCRIPTION_FIELD);
+  m_hoursField = new wxSpinCtrl(panel, HOURS_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
   wxButton *createTaskButton = new wxButton(panel, TASK_CREATE_BUTTON, "Create Task");
   generalFieldSetSizer->Add(new wxStaticText(panel, wxID_ANY, "Buffer:"), 0, wxALIGN_CENTER_VERTICAL);
   generalFieldSetSizer->AddSpacer(gap);
-  generalFieldSetSizer->Add(bufferField, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, gap);
+  generalFieldSetSizer->Add(m_bufferField, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, gap);
   addTaskGridBagSizer->Add(new wxStaticText(panel, wxID_ANY, "Description:"), wxGBPosition(0, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
-  addTaskGridBagSizer->Add(descriptionField, wxGBPosition(0, 1), wxDefaultSpan, wxEXPAND);
+  addTaskGridBagSizer->Add(m_descriptionField, wxGBPosition(0, 1), wxDefaultSpan, wxEXPAND);
   addTaskGridBagSizer->Add(new wxStaticText(panel, wxID_ANY, "Hours:"), wxGBPosition(1, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
-  addTaskGridBagSizer->Add(hoursField, wxGBPosition(1, 1), wxDefaultSpan);
+  addTaskGridBagSizer->Add(m_hoursField, wxGBPosition(1, 1), wxDefaultSpan);
   addTaskGridBagSizer->Add(createTaskButton, wxGBPosition(2, 0), wxGBSpan(1, 2), wxEXPAND);
   addTaskGridBagSizer->AddGrowableCol(1, 1);
   addTaskFieldSetSizer->Add(addTaskGridBagSizer, 1, wxEXPAND);
-  wxGrid *taskGrid = new wxGrid(panel, TASK_TABLE);
-  taskGrid->CreateGrid(0, 2);
-  taskGrid->HideRowLabels();
-  taskGrid->SetColLabelValue(0, "Description");
-  taskGrid->SetColLabelValue(1, "Hours");
-  taskGrid->SetColFormatNumber(1);
-  taskGrid->SetColSize(0, 250);
-  taskGrid->SetColSize(1, 80);
+  m_taskGrid = new wxGrid(panel, TASK_TABLE);
+  m_taskGrid->CreateGrid(0, 2);
+  m_taskGrid->HideRowLabels();
+  m_taskGrid->SetColLabelValue(0, "Description");
+  m_taskGrid->SetColLabelValue(1, "Hours");
+  m_taskGrid->SetColFormatNumber(1);
+  m_taskGrid->SetColSize(0, 250);
+  m_taskGrid->SetColSize(1, 80);
   panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
-  panelSizer->Add(taskGrid, 1, wxEXPAND | wxALL, gap);
+  panelSizer->Add(m_taskGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
 }
 
@@ -96,26 +94,26 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   wxBoxSizer *panelSizer = new wxBoxSizer(wxVERTICAL);
   wxStaticBoxSizer *addQuestionFieldSetSizer = new wxStaticBoxSizer(wxHORIZONTAL, panel, "Add Question");
   wxGridBagSizer *addQuestionGridBagSizer = new wxGridBagSizer(gap, gap);
-  wxTextCtrl *questionField = new wxTextCtrl(panel, QUESTION_FIELD);
-  wxTextCtrl *answerField = new wxTextCtrl(panel, ANSWER_FIELD);
+  m_questionField = new wxTextCtrl(panel, QUESTION_FIELD);
+  m_answerField = new wxTextCtrl(panel, ANSWER_FIELD);
   wxButton *createQuestionButton = new wxButton(panel, QUESTION_CREATE_BUTTON, "Create Question");
   addQuestionGridBagSizer->Add(new wxStaticText(panel, wxID_ANY, "Question:"), wxGBPosition(0, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
-  addQuestionGridBagSizer->Add(questionField, wxGBPosition(0, 1), wxDefaultSpan, wxEXPAND);
+  addQuestionGridBagSizer->Add(m_questionField, wxGBPosition(0, 1), wxDefaultSpan, wxEXPAND);
   addQuestionGridBagSizer->Add(new wxStaticText(panel, wxID_ANY, "Answer:"), wxGBPosition(1, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
-  addQuestionGridBagSizer->Add(answerField, wxGBPosition(1, 1), wxDefaultSpan, wxEXPAND);
+  addQuestionGridBagSizer->Add(m_answerField, wxGBPosition(1, 1), wxDefaultSpan, wxEXPAND);
   addQuestionGridBagSizer->Add(createQuestionButton, wxGBPosition(2, 0), wxGBSpan(1, 2), wxEXPAND);
   addQuestionGridBagSizer->AddGrowableCol(1, 1);
   addQuestionFieldSetSizer->Add(addQuestionGridBagSizer, 1, wxEXPAND);
-  wxGrid *questionGrid = new wxGrid(panel, QUESTION_TABLE);
-  questionGrid->CreateGrid(0, 2);
-  questionGrid->HideRowLabels();
-  questionGrid->SetColLabelValue(0, "Question");
-  questionGrid->SetColLabelValue(1, "Answer");
-  questionGrid->SetColFormatNumber(1);
-  questionGrid->SetColSize(0, 250);
-  questionGrid->SetColSize(1, 250);
+  m_questionGrid = new wxGrid(panel, QUESTION_TABLE);
+  m_questionGrid->CreateGrid(0, 2);
+  m_questionGrid->HideRowLabels();
+  m_questionGrid->SetColLabelValue(0, "Question");
+  m_questionGrid->SetColLabelValue(1, "Answer");
+  m_questionGrid->SetColFormatNumber(1);
+  m_questionGrid->SetColSize(0, 250);
+  m_questionGrid->SetColSize(1, 250);
   panelSizer->Add(addQuestionFieldSetSizer, 0, wxEXPAND | wxALL, gap);
-  panelSizer->Add(questionGrid, 1, wxEXPAND | wxALL, gap);
+  panelSizer->Add(m_questionGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
 }
 

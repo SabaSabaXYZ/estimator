@@ -7,6 +7,9 @@
 #include <wx/wx.h>
 #endif
 
+#include <wx/grid.h>
+#include <wx/spinctrl.h>
+
 #include "model.hpp"
 #include "observer.hpp"
 
@@ -27,10 +30,17 @@ class EstimatorFrame : public wxFrame, public Observer<Model> {
     void initializeAnalysisPane(wxPanel *panel);
     void onExit(wxCommandEvent &event);
     Model *m_model;
+    wxSpinCtrl *m_bufferField;
+    wxTextCtrl *m_descriptionField;
+    wxSpinCtrl *m_hoursField;
+    wxTextCtrl *m_questionField;
+    wxTextCtrl *m_answerField;
+    wxGrid *m_taskGrid;
+    wxGrid *m_questionGrid;
 };
 
 enum WidgetId : unsigned char {
-  BUFFER_FIELD = 1,
+  BUFFER_FIELD,
   DESCRIPTION_FIELD,
   HOURS_FIELD,
   QUESTION_FIELD,
