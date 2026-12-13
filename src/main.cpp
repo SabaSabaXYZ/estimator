@@ -1,6 +1,7 @@
 #include "gui.hpp"
 #include <limits>
 #include <wx/gbsizer.h>
+#include <wx/grid.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
 #include <wx/spinctrl.h>
@@ -71,8 +72,17 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   addTaskGridBagSizer->Add(createTaskButton, wxGBPosition(2, 0), wxGBSpan(1, 2), wxEXPAND);
   addTaskGridBagSizer->AddGrowableCol(1, 1);
   addTaskFieldSetSizer->Add(addTaskGridBagSizer, 1, wxEXPAND);
+  wxGrid *taskGrid = new wxGrid(panel, TASK_TABLE);
+  taskGrid->CreateGrid(0, 2);
+  taskGrid->HideRowLabels();
+  taskGrid->SetColLabelValue(0, "Description");
+  taskGrid->SetColLabelValue(1, "Hours");
+  taskGrid->SetColFormatNumber(1);
+  taskGrid->SetColSize(0, 250);
+  taskGrid->SetColSize(1, 80);
   panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
+  panelSizer->Add(taskGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
 }
 
