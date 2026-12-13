@@ -5,7 +5,7 @@
 #include <wx/sizer.h>
 #include <wx/spinctrl.h>
 
-const int gap = 5;
+const int gap = 6;
 
 wxIMPLEMENT_APP(EstimatorApp);
 
@@ -39,37 +39,40 @@ void EstimatorFrame::initializeMenu() {
 void EstimatorFrame::initializeGeneralLayout() {
   wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
   wxNotebook *notebook = new wxNotebook(this, wxID_ANY);
-  wxPanel *estimatePanel = new wxPanel(notebook, wxID_ANY);
-  wxPanel *analysisPanel = new wxPanel(notebook, wxID_ANY);
+  wxPanel *estimatePanel = new wxPanel(notebook);
+  wxPanel *analysisPanel = new wxPanel(notebook);
   initializeEstimatePane(estimatePanel);
   initializeAnalysisPane(analysisPanel);
   notebook->AddPage(estimatePanel, "Estimate", true);
   notebook->AddPage(analysisPanel, "Analysis", false);
   sizer->Add(notebook, 1, wxEXPAND);
-  SetSizer(sizer);
+  SetSizerAndFit(sizer);
+  Layout();
 }
 
 void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   wxBoxSizer *panelSizer = new wxBoxSizer(wxVERTICAL);
   wxStaticBoxSizer *generalFieldSetSizer = new wxStaticBoxSizer(wxHORIZONTAL, panel, "General");
-  wxStaticBoxSizer *addTaskFieldSetSizer = new wxStaticBoxSizer(wxVERTICAL, panel, "Add Task");
+  wxStaticBoxSizer *addTaskFieldSetSizer = new wxStaticBoxSizer(wxHORIZONTAL, panel, "Add Task");
   wxGridBagSizer *addTaskGridBagSizer = new wxGridBagSizer(gap, gap);
   wxStaticBox *generalFieldSet = generalFieldSetSizer->GetStaticBox();
   wxStaticBox *addTaskFieldSet = addTaskFieldSetSizer->GetStaticBox();
-  wxSpinCtrl *bufferField = new wxSpinCtrl(generalFieldSet, BUFFER_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
-  wxTextCtrl *descriptionField = new wxTextCtrl(addTaskFieldSet, DESCRIPTION_FIELD);
-  wxSpinCtrl *hoursField = new wxSpinCtrl(addTaskFieldSet, HOURS_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
-  generalFieldSetSizer->Add(new wxStaticText(generalFieldSet, wxID_ANY, "Buffer"), 0, wxALIGN_CENTER_VERTICAL);
+  wxSpinCtrl *bufferField = new wxSpinCtrl(panel, BUFFER_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
+  wxTextCtrl *descriptionField = new wxTextCtrl(panel, DESCRIPTION_FIELD);
+  wxSpinCtrl *hoursField = new wxSpinCtrl(panel, HOURS_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::numeric_limits<int>::max());
+  wxButton *createTaskButton = new wxButton(panel, TASK_CREATE_BUTTON, "Create Task");
+  generalFieldSetSizer->Add(new wxStaticText(panel, wxID_ANY, "Buffer:"), 0, wxALIGN_CENTER_VERTICAL);
   generalFieldSetSizer->AddSpacer(gap);
-  generalFieldSetSizer->Add(bufferField, 1, wxALIGN_CENTER_VERTICAL | wxEXPAND);
-  addTaskGridBagSizer->Add(new wxStaticText(addTaskFieldSet, wxID_ANY, "Description"), wxGBPosition(0, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
+  generalFieldSetSizer->Add(bufferField, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, gap);
+  addTaskGridBagSizer->Add(new wxStaticText(panel, wxID_ANY, "Description:"), wxGBPosition(0, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
   addTaskGridBagSizer->Add(descriptionField, wxGBPosition(0, 1), wxDefaultSpan, wxEXPAND);
-  addTaskGridBagSizer->Add(new wxStaticText(addTaskFieldSet, wxID_ANY, "Hours"), wxGBPosition(1, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
-  addTaskGridBagSizer->Add(hoursField, wxGBPosition(1, 1), wxDefaultSpan, wxEXPAND);
+  addTaskGridBagSizer->Add(new wxStaticText(panel, wxID_ANY, "Hours:"), wxGBPosition(1, 0), wxDefaultSpan, wxALIGN_CENTER_VERTICAL);
+  addTaskGridBagSizer->Add(hoursField, wxGBPosition(1, 1), wxDefaultSpan);
+  addTaskGridBagSizer->Add(createTaskButton, wxGBPosition(2, 0), wxGBSpan(1, 2), wxEXPAND);
   addTaskGridBagSizer->AddGrowableCol(1, 1);
-  addTaskFieldSetSizer->Add(addTaskGridBagSizer, 1, wxEXPAND | wxALL);
-  panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL);
-  panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL);
+  addTaskFieldSetSizer->Add(addTaskGridBagSizer, 1, wxEXPAND);
+  panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL, gap);
+  panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
 }
 
