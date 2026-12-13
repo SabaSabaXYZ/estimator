@@ -28,4 +28,8 @@ if(MINGW)
   target_link_options(${PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++ -static)
 endif()
 
+if(WIN32)
+  target_sources(${PROJECT_NAME} PRIVATE app.rc)
+endif()
+
 add_subdirectory(src)
