@@ -24,9 +24,6 @@ EstimatorFrame::~EstimatorFrame() {
   delete m_model;
 }
 
-void EstimatorFrame::update(const Model &model) {
-}
-
 void EstimatorFrame::initializeMenu() {
   wxMenu *menuFile = new wxMenu;
   menuFile->Append(wxID_NEW);
@@ -39,7 +36,7 @@ void EstimatorFrame::initializeMenu() {
   wxMenuBar *menuBar = new wxMenuBar;
   menuBar->Append(menuFile, "&File");
   SetMenuBar(menuBar);
-  CreateStatusBar();
+  CreateStatusBar(2);
   Bind(wxEVT_MENU, &EstimatorFrame::onExit, this, wxID_EXIT);
 }
 
@@ -88,6 +85,8 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_taskGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
+  Bind(wxEVT_SPINCTRL, &EstimatorFrame::onBufferChange, this, BUFFER_FIELD);
+  Bind(wxEVT_COMMAND_BUTTON_CLICKED, &EstimatorFrame::addTask, this, TASK_CREATE_BUTTON);
 }
 
 void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
@@ -117,6 +116,27 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   panel->SetSizer(panelSizer);
 }
 
+void EstimatorFrame::update(const Model &model) {
+  updateStatusText();
+}
+
+void EstimatorFrame::updateStatusText() {
+  std::string subtotal = "Subtotal: " + std::to_string(m_model->getSubtotal());
+  std::string total = "Total: " + std::to_string(m_model->getTotal());
+  SetStatusText(subtotal, 0);
+  SetStatusText(total, 1);
+}
+
 void EstimatorFrame::onExit(wxCommandEvent &event) {
   Close(true);
+}
+
+void EstimatorFrame::addTask(wxCommandEvent &event) {
+  m_model->addTask(new Task(m_model, m_descriptionField->GetValue().ToStdString(), m_hoursField->GetValue()));
+  m_descriptionField->Clear();
+  m_hoursField->SetValue(0);
+}
+
+void EstimatorFrame::onBufferChange(wxCommandEvent &event) {
+  m_model->setBuffer(m_bufferField->GetValue());
 }

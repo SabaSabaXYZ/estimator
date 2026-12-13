@@ -1,12 +1,12 @@
 #include "model.hpp"
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 
 Model::Model(Observer<Model> *observer) : Subject<Model>::Subject(observer) {
   m_tasks = std::vector<Task *>();
   m_questions = std::vector<Question *>();
   m_buffer = 0;
-  notify(*this);
 }
 
 Model::~Model() {
@@ -26,11 +26,11 @@ void Model::update(const Question &value) {
 }
 
 unsigned long Model::getSubtotal() {
-  return std::transform_reduce(m_tasks.begin(), m_tasks.end(), 0L, std::plus<unsigned long>(), [](Task *task) { return (unsigned long) task->getHours(); });
+  return std::transform_reduce(m_tasks.begin(), m_tasks.end(), 0L, std::plus<unsigned long>(), [](Task *task) { return static_cast<unsigned long>(task->getHours()); });
 }
 
 unsigned long Model::getTotal() {
-  return getSubtotal() * (1L + (unsigned long) m_buffer);
+  return std::ceil(getSubtotal() * (1.0 + static_cast<double>(m_buffer) / 100.0));
 }
 
 std::vector<Task *> Model::getTasks() {
@@ -63,7 +63,6 @@ void Model::setBuffer(unsigned int buffer) {
 Task::Task(Observer<Task> *observer, std::string description, unsigned int hours) : Subject<Task>::Subject(observer) {
   m_description = description;
   m_hours = hours;
-  notify(*this);
 }
 
 std::string Task::getDescription() {
@@ -87,7 +86,6 @@ void Task::setHours(unsigned int hours) {
 Question::Question(Observer<Question> *observer, std::string question, std::string answer) : Subject<Question>::Subject(observer) {
   m_question = question;
   m_answer = answer;
-  notify(*this);
 }
 
 std::string Question::getQuestion() {

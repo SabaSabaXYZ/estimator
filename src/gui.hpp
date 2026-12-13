@@ -29,6 +29,9 @@ class EstimatorFrame : public wxFrame, public Observer<Model> {
     void initializeEstimatePane(wxPanel *panel);
     void initializeAnalysisPane(wxPanel *panel);
     void onExit(wxCommandEvent &event);
+    void addTask(wxCommandEvent &event);
+    void onBufferChange(wxCommandEvent &event);
+    void updateStatusText();
     Model *m_model;
     wxSpinCtrl *m_bufferField;
     wxTextCtrl *m_descriptionField;
