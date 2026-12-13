@@ -1,5 +1,6 @@
 #include "model.hpp"
 #include <algorithm>
+#include <numeric>
 
 Model::Model(Observer<Model> *observer) : Subject<Model>::Subject(observer) {
   m_tasks = std::vector<Task *>();
@@ -22,6 +23,14 @@ void Model::update(const Task &value) {
 
 void Model::update(const Question &value) {
   notify(*this);
+}
+
+unsigned long Model::getSubtotal() {
+  return std::transform_reduce(m_tasks.begin(), m_tasks.end(), 0L, std::plus<unsigned long>(), [](Task *task) { return (unsigned long) task->getHours(); });
+}
+
+unsigned long Model::getTotal() {
+  return getSubtotal() * (1L + (unsigned long) m_buffer);
 }
 
 std::vector<Task *> Model::getTasks() {

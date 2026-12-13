@@ -41,6 +41,8 @@ class Model : public Subject<Model>, public Observer<Task>, public Observer<Ques
     void addTask(Task *task);
     void addQuestion(Question *question);
     void setBuffer(unsigned int buffer);
+    unsigned long getSubtotal();
+    unsigned long getTotal();
   private:
     std::vector<Task *> m_tasks;
     std::vector<Question *> m_questions;
