@@ -1,2 +1,3 @@
 target_sources(${PROJECT_NAME} PRIVATE
+  model.cpp
   main.cpp)

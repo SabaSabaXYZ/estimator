@@ -17,8 +17,16 @@ bool EstimatorApp::OnInit() {
 }
 
 EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator") {
+  m_model = new Model(this);
   initializeMenu();
   initializeGeneralLayout();
+}
+
+EstimatorFrame::~EstimatorFrame() {
+  delete m_model;
+}
+
+void EstimatorFrame::update(const Model &model) {
 }
 
 void EstimatorFrame::initializeMenu() {
