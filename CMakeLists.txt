@@ -16,6 +16,11 @@ FetchContent_Declare(
   GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(wxWidgets)
+FetchContent_Declare(
+  json
+  URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+)
+FetchContent_MakeAvailable(json)
 
 if(WIN32)
   add_executable(${PROJECT_NAME} WIN32 src/main.cpp)
@@ -23,7 +28,7 @@ else()
   add_executable(${PROJECT_NAME} src/main.cpp)
 endif()
 
-target_link_libraries(${PROJECT_NAME} PRIVATE wx::core wx::base)
+target_link_libraries(${PROJECT_NAME} PRIVATE wx::core wx::base nlohmann_json::nlohmann_json)
 if(MINGW)
   target_link_options(${PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++ -static)
 endif()
