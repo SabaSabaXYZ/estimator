@@ -36,6 +36,8 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void onBufferChange(wxCommandEvent &event);
     void onTaskCellChange(wxGridEvent &event);
     void onQuestionCellChange(wxGridEvent &event);
+    void onTaskGridRightClick(wxGridEvent &event);
+    void onQuestionGridRightClick(wxGridEvent &event);
     void updateStatusText();
     void updateGrids();
     std::shared_ptr<Model> m_model;
@@ -48,8 +50,8 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     wxGrid *m_questionGrid;
 };
 
-enum WidgetId : unsigned char {
-  BUFFER_FIELD,
+enum WidgetId {
+  BUFFER_FIELD = wxID_HIGHEST + 1,
   DESCRIPTION_FIELD,
   HOURS_FIELD,
   QUESTION_FIELD,
@@ -57,7 +59,8 @@ enum WidgetId : unsigned char {
   TASK_CREATE_BUTTON,
   QUESTION_CREATE_BUTTON,
   TASK_TABLE,
-  QUESTION_TABLE
+  QUESTION_TABLE,
+  DELETE_ROW_ACTION
 };
 
 #endif

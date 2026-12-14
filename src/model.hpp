@@ -35,10 +35,16 @@ class Model : public Subject, public Observer {
     Model();
     void update() override;
     unsigned int getBuffer();
-    std::vector<std::unique_ptr<Task>> &getTasks();
-    std::vector<std::unique_ptr<Question>> &getQuestions();
+    const std::vector<std::unique_ptr<Task>> &getTasks();
+    const std::vector<std::unique_ptr<Question>> &getQuestions();
     void addTask(std::unique_ptr<Task> task);
     void addQuestion(std::unique_ptr<Question> question);
+    void updateDescription(int index, std::string description);
+    void updateHours(int index, int hours);
+    void updateQuestion(int index, std::string question);
+    void updateAnswer(int index, std::string answer);
+    void deleteTask(int index);
+    void deleteQuestion(int index);
     void setBuffer(unsigned int buffer);
     unsigned long getSubtotal();
     unsigned long getTotal();

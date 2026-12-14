@@ -21,11 +21,11 @@ unsigned int Model::getBuffer() {
   return m_buffer;
 }
 
-std::vector<std::unique_ptr<Task>> &Model::getTasks() {
+const std::vector<std::unique_ptr<Task>> &Model::getTasks() {
   return m_tasks;
 }
 
-std::vector<std::unique_ptr<Question>> &Model::getQuestions() {
+const std::vector<std::unique_ptr<Question>> &Model::getQuestions() {
   return m_questions;
 }
 
@@ -38,6 +38,36 @@ void Model::addTask(std::unique_ptr<Task> task) {
 void Model::addQuestion(std::unique_ptr<Question> question) {
   question->subscribe(this);
   m_questions.push_back(std::move(question));
+  notify();
+}
+
+void Model::updateDescription(int index, std::string description) {
+  std::unique_ptr<Task> &task = m_tasks.at(index);
+  task->setDescription(description);
+}
+
+void Model::updateHours(int index, int hours) {
+  std::unique_ptr<Task> &task = m_tasks.at(index);
+  task->setHours(hours);
+}
+
+void Model::updateQuestion(int index, std::string question) {
+  std::unique_ptr<Question> &currentQuestion = m_questions.at(index);
+  currentQuestion->setQuestion(question);
+}
+
+void Model::updateAnswer(int index, std::string answer) {
+  std::unique_ptr<Question> &currentQuestion = m_questions.at(index);
+  currentQuestion->setAnswer(answer);
+}
+
+void Model::deleteTask(int index) {
+  m_tasks.erase(m_tasks.begin() + index);
+  notify();
+}
+
+void Model::deleteQuestion(int index) {
+  m_questions.erase(m_questions.begin() + index);
   notify();
 }
 

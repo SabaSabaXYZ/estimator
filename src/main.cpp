@@ -10,6 +10,7 @@ const wxString invalidValueTitle = "Invalid Value";
 const wxString emptyDescription = "Please enter a non-empty description.";
 const wxString nonPositiveHours = "Please enter a positive hour amount.";
 const wxString emptyQuestion = "Please enter a non-empty question.";
+const wxString deleteRowLabel = "Delete Row";
 
 wxIMPLEMENT_APP(EstimatorApp);
 
@@ -119,6 +120,8 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   m_taskGrid->SetColFormatNumber(1);
   m_taskGrid->Bind(wxEVT_SIZE, &resizeGrid);
   m_taskGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onTaskCellChange, this);
+  m_taskGrid->Bind(wxEVT_GRID_CELL_RIGHT_CLICK, &EstimatorFrame::onTaskGridRightClick, this);
+  m_taskGrid->Bind(wxEVT_GRID_LABEL_RIGHT_CLICK, &EstimatorFrame::onTaskGridRightClick, this);
   panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_taskGrid, 1, wxEXPAND | wxALL, gap);
@@ -148,6 +151,8 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid->SetColLabelValue(1, "Answer");
   m_questionGrid->Bind(wxEVT_SIZE, &resizeGrid);
   m_questionGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onQuestionCellChange, this);
+  m_questionGrid->Bind(wxEVT_GRID_CELL_RIGHT_CLICK, &EstimatorFrame::onQuestionGridRightClick, this);
+  m_questionGrid->Bind(wxEVT_GRID_LABEL_RIGHT_CLICK, &EstimatorFrame::onQuestionGridRightClick, this);
   panelSizer->Add(addQuestionFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_questionGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
@@ -176,12 +181,12 @@ void EstimatorFrame::updateGrids() {
   if (tasksLength > taskGridRowCount) {
     m_taskGrid->AppendRows(tasksLength - taskGridRowCount);
   } else if (tasksLength < taskGridRowCount) {
-    m_taskGrid->DeleteRows(taskGridRowCount - tasksLength);
+    m_taskGrid->DeleteRows(0, taskGridRowCount - tasksLength);
   }
   if (questionsLength > questionGridRowCount) {
     m_questionGrid->AppendRows(questionsLength - questionGridRowCount);
   } else if (questionsLength < questionGridRowCount) {
-    m_questionGrid->DeleteRows(questionGridRowCount - questionsLength);
+    m_questionGrid->DeleteRows(0, questionGridRowCount - questionsLength);
   }
   for (int i = 0; i < tasksLength; ++i) {
     const std::unique_ptr<Task> &task = tasks.at(i);
@@ -196,17 +201,15 @@ void EstimatorFrame::updateGrids() {
 }
 
 void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
-  std::vector<std::unique_ptr<Task>> &tasks = m_model->getTasks();
   const int row = event.GetRow();
   const int column = event.GetCol();
-  std::unique_ptr<Task> &task = tasks.at(row);
   std::string newValue = m_taskGrid->GetCellValue(row, column).Trim().ToStdString();
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
       wxMessageBox(emptyDescription, invalidValueTitle);
     } else {
-      task->setDescription(newValue);
+      m_model->updateDescription(row, newValue);
     }
   } else if (column == 1) {
     const int hours = std::stoi(newValue);
@@ -214,7 +217,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
       event.Veto();
       wxMessageBox(nonPositiveHours, invalidValueTitle);
     } else {
-      task->setHours(hours);
+      m_model->updateHours(row, hours);
     }
   } else {
     event.Veto();
@@ -223,24 +226,50 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
 }
 
 void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
-  std::vector<std::unique_ptr<Question>> &questions = m_model->getQuestions();
   const int row = event.GetRow();
   const int column = event.GetCol();
-  std::unique_ptr<Question> &question = questions.at(row);
   std::string newValue = m_questionGrid->GetCellValue(row, column).Trim().ToStdString();
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
       wxMessageBox(emptyQuestion, invalidValueTitle);
     } else {
-      question->setQuestion(newValue);
+      m_model->updateQuestion(row, newValue);
     }
   } else if (column == 1) {
-    question->setAnswer(newValue);
+    m_model->updateAnswer(row, newValue);
   } else {
     event.Veto();
   }
   event.Skip();
+}
+
+void EstimatorFrame::onTaskGridRightClick(wxGridEvent &event) {
+  const int row = event.GetRow();
+  if (row < 0 || row >= m_taskGrid->GetNumberRows()) {
+    return;
+  }
+  m_taskGrid->SelectRow(row);
+  wxMenu menu;
+  menu.Append(DELETE_ROW_ACTION, deleteRowLabel);
+  const int selection = m_taskGrid->GetPopupMenuSelectionFromUser(menu, event.GetPosition());
+  if (selection == DELETE_ROW_ACTION) {
+    m_model->deleteTask(row);
+  }
+}
+
+void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
+  const int row = event.GetRow();
+  if (row < 0 || row >= m_questionGrid->GetNumberRows()) {
+    return;
+  }
+  m_questionGrid->SelectRow(row);
+  wxMenu menu;
+  menu.Append(DELETE_ROW_ACTION, deleteRowLabel);
+  const int selection = m_questionGrid->GetPopupMenuSelectionFromUser(menu, event.GetPosition());
+  if (selection == DELETE_ROW_ACTION) {
+    m_model->deleteQuestion(row);
+  }
 }
 
 void EstimatorFrame::onExit(wxCommandEvent &event) {
