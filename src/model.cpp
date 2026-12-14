@@ -1,5 +1,6 @@
 #include "model.hpp"
 #include <cmath>
+#include <nlohmann/json.hpp>
 #include <numeric>
 
 Model::Model() : Subject::Subject(), m_tasks(std::vector<std::unique_ptr<Task>>()), m_questions(std::vector<std::unique_ptr<Question>>()), m_buffer(0) {
@@ -83,6 +84,19 @@ void Model::reset() {
   notify();
 }
 
+void Model::fromJson(std::string input) {
+  using nlohmann::json;
+}
+
+std::string Model::toJson() {
+  using nlohmann::json;
+  return "";
+}
+
+std::string Model::toText() {
+  return "";
+}
+
 Task::Task(std::string description, unsigned int hours) : Subject::Subject(), m_description(description), m_hours(hours) {
 }
 
@@ -104,6 +118,19 @@ void Task::setHours(unsigned int hours) {
   notify();
 }
 
+void Task::fromJson(std::string input) {
+  using nlohmann::json;
+}
+
+std::string Task::toJson() {
+  using nlohmann::json;
+  return "";
+}
+
+std::string Task::toText() {
+  return "- " + m_description + " → " + std::to_string(m_hours) + "\n";
+}
+
 Question::Question(std::string question, std::string answer) : Subject::Subject(), m_question(question), m_answer(answer) {
 }
 
@@ -123,4 +150,17 @@ void Question::setQuestion(std::string question) {
 void Question::setAnswer(std::string answer) {
   m_answer = answer;
   notify();
+}
+
+void Question::fromJson(std::string input) {
+  using nlohmann::json;
+}
+
+std::string Question::toJson() {
+  using nlohmann::json;
+  return "";
+}
+
+std::string Question::toText() {
+  return "Q: " + m_question + "\nA: " + m_answer + "\n";
 }

@@ -1,6 +1,5 @@
 #include "gui.hpp"
 #include <limits>
-#include <nlohmann/json.hpp>
 #include <string>
 #include <wx/gbsizer.h>
 #include <wx/notebook.h>
