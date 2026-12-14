@@ -8,6 +8,25 @@ const int gap = 6;
 
 wxIMPLEMENT_APP(EstimatorApp);
 
+void resizeGrid(wxSizeEvent &event) {
+  wxGrid *grid = wxDynamicCast(event.GetEventObject(), wxGrid);
+  if (!grid) {
+    event.Skip();
+    return;
+  }
+  int totalWidth = grid->GetClientSize().GetWidth();
+  int rowLabelWidth = grid->GetRowLabelSize();
+  int availableWidth = totalWidth - rowLabelWidth;
+  int columnCount = grid->GetNumberCols();
+  if (columnCount > 0 && availableWidth > 0) {
+    int columnWidth = availableWidth / columnCount;
+    for (int i = 0; i < columnCount; ++i) {
+      grid->SetColSize(i, columnWidth);
+    }
+  }
+  event.Skip();
+}
+
 bool EstimatorApp::OnInit() {
   try {
     EstimatorFrame *frame = new EstimatorFrame();
@@ -93,8 +112,7 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   m_taskGrid->SetColLabelValue(0, "Description");
   m_taskGrid->SetColLabelValue(1, "Hours");
   m_taskGrid->SetColFormatNumber(1);
-  m_taskGrid->SetColSize(0, 250);
-  m_taskGrid->SetColSize(1, 80);
+  m_taskGrid->Bind(wxEVT_SIZE, &resizeGrid);
   panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_taskGrid, 1, wxEXPAND | wxALL, gap);
@@ -123,8 +141,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid->SetColLabelValue(0, "Question");
   m_questionGrid->SetColLabelValue(1, "Answer");
   m_questionGrid->SetColFormatNumber(1);
-  m_questionGrid->SetColSize(0, 250);
-  m_questionGrid->SetColSize(1, 250);
+  m_questionGrid->Bind(wxEVT_SIZE, &resizeGrid);
   panelSizer->Add(addQuestionFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_questionGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
