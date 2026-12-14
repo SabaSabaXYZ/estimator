@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28.3)
 project(Estimator LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(wxBUILD_SHARED OFF CACHE BOOL "" FORCE)
@@ -12,7 +12,7 @@ include(FetchContent)
 FetchContent_Declare(
   wxWidgets
   GIT_REPOSITORY https://github.com/wxWidgets/wxWidgets.git
-  GIT_TAG v3.2.12
+  GIT_TAG v3.4.0
   GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(wxWidgets)
