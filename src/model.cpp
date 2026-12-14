@@ -21,6 +21,14 @@ unsigned int Model::getBuffer() {
   return m_buffer;
 }
 
+std::vector<std::unique_ptr<Task>> &Model::getTasks() {
+  return m_tasks;
+}
+
+std::vector<std::unique_ptr<Question>> &Model::getQuestions() {
+  return m_questions;
+}
+
 void Model::addTask(std::unique_ptr<Task> task) {
   task->subscribe(this);
   m_tasks.push_back(std::move(task));

@@ -149,6 +149,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
 
 void EstimatorFrame::update() {
   updateStatusText();
+  updateGrids();
 }
 
 void EstimatorFrame::updateStatusText() {
@@ -156,6 +157,33 @@ void EstimatorFrame::updateStatusText() {
   std::string total = "Total: " + std::to_string(m_model->getTotal());
   SetStatusText(subtotal, 0);
   SetStatusText(total, 1);
+}
+
+void EstimatorFrame::updateGrids() {
+  const std::vector<std::unique_ptr<Task>> &tasks = m_model->getTasks();
+  const std::vector<std::unique_ptr<Question>> &questions = m_model->getQuestions();
+  const int tasksLength = tasks.size();
+  const int questionsLength = questions.size();
+  const int taskGridRowCount = m_taskGrid->GetNumberRows();
+  const int questionGridRowCount = m_questionGrid->GetNumberRows();
+  if (tasksLength > taskGridRowCount) {
+    m_taskGrid->AppendRows(tasksLength - taskGridRowCount);
+  } else if (tasksLength < taskGridRowCount) {
+    m_taskGrid->DeleteRows(taskGridRowCount - tasksLength);
+  }
+  if (questionsLength > questionGridRowCount) {
+    m_questionGrid->AppendRows(questionsLength - questionGridRowCount);
+  } else if (questionsLength < questionGridRowCount) {
+    m_questionGrid->DeleteRows(questionGridRowCount - questionsLength);
+  }
+  for (int i = 0; i < tasksLength; ++i) {
+    m_taskGrid->SetCellValue(wxGridCellCoords(i, 0), tasks.at(i)->getDescription());
+    m_taskGrid->SetCellValue(wxGridCellCoords(i, 1), std::to_string(tasks.at(i)->getHours()));
+  }
+  for (int i = 0; i < questionsLength; ++i) {
+    m_questionGrid->SetCellValue(wxGridCellCoords(i, 0), questions.at(i)->getQuestion());
+    m_questionGrid->SetCellValue(wxGridCellCoords(i, 1), questions.at(i)->getAnswer());
+  }
 }
 
 void EstimatorFrame::onExit(wxCommandEvent &event) {

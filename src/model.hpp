@@ -35,6 +35,8 @@ class Model : public Subject, public Observer {
     Model();
     void update() override;
     unsigned int getBuffer();
+    std::vector<std::unique_ptr<Task>> &getTasks();
+    std::vector<std::unique_ptr<Question>> &getQuestions();
     void addTask(std::unique_ptr<Task> task);
     void addQuestion(std::unique_ptr<Question> question);
     void setBuffer(unsigned int buffer);
