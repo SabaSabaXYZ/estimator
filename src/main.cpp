@@ -224,7 +224,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
-      wxMessageBox(emptyDescription, invalidValueTitle);
+      wxMessageBox(emptyDescription, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
     } else {
       m_model->updateDescription(row, newValue);
     }
@@ -232,7 +232,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
     const int hours = std::stoi(newValue);
     if (hours <= 0) {
       event.Veto();
-      wxMessageBox(nonPositiveHours, invalidValueTitle);
+      wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
     } else {
       m_model->updateHours(row, hours);
     }
@@ -249,7 +249,7 @@ void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
-      wxMessageBox(emptyQuestion, invalidValueTitle);
+      wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
     } else {
       m_model->updateQuestion(row, newValue);
     }
@@ -290,8 +290,10 @@ void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
 }
 
 void EstimatorFrame::onNew(wxCommandEvent &event) {
-  m_filename->Clear();
-  m_model->reset();
+  if (wxMessageBox("Are you sure you want to start a new estimate?", "New", wxYES_NO | wxCENTRE | wxICON_QUESTION) == wxYES) {
+    m_filename->Clear();
+    m_model->reset();
+  }
 }
 
 void EstimatorFrame::onOpen(wxCommandEvent &event) {
@@ -314,11 +316,11 @@ void EstimatorFrame::addTask(wxCommandEvent &event) {
   const std::string description = m_descriptionField->GetValue().Trim().ToStdString();
   const int hours = m_hoursField->GetValue();
   if (description.empty()) {
-    wxMessageBox(emptyDescription, invalidValueTitle);
+    wxMessageBox(emptyDescription, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
     return;
   }
   if (hours <= 0) {
-    wxMessageBox(nonPositiveHours, invalidValueTitle);
+    wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
     return;
   }
   m_model->addTask(std::make_unique<Task>(description, hours));
@@ -330,7 +332,7 @@ void EstimatorFrame::addQuestion(wxCommandEvent &event) {
   const std::string question = m_questionField->GetValue().Trim().ToStdString();
   const std::string answer = m_answerField->GetValue().Trim().ToStdString();
   if (question.empty()) {
-    wxMessageBox(emptyQuestion, invalidValueTitle);
+    wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
     return;
   }
   m_model->addQuestion(std::make_unique<Question>(question, answer));
