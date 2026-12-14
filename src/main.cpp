@@ -1,10 +1,12 @@
 #include "gui.hpp"
 #include <limits>
+#include <string>
 #include <wx/gbsizer.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
 
 const int gap = 6;
+const wxString invalidValueTitle = "Invalid Value";
 
 wxIMPLEMENT_APP(EstimatorApp);
 
@@ -113,6 +115,7 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   m_taskGrid->SetColLabelValue(1, "Hours");
   m_taskGrid->SetColFormatNumber(1);
   m_taskGrid->Bind(wxEVT_SIZE, &resizeGrid);
+  m_taskGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onTaskCellChange, this);
   panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_taskGrid, 1, wxEXPAND | wxALL, gap);
@@ -142,6 +145,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid->SetColLabelValue(1, "Answer");
   m_questionGrid->SetColFormatNumber(1);
   m_questionGrid->Bind(wxEVT_SIZE, &resizeGrid);
+  m_questionGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onQuestionCellChange, this);
   panelSizer->Add(addQuestionFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_questionGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
@@ -177,13 +181,63 @@ void EstimatorFrame::updateGrids() {
     m_questionGrid->DeleteRows(questionGridRowCount - questionsLength);
   }
   for (int i = 0; i < tasksLength; ++i) {
-    m_taskGrid->SetCellValue(wxGridCellCoords(i, 0), tasks.at(i)->getDescription());
-    m_taskGrid->SetCellValue(wxGridCellCoords(i, 1), std::to_string(tasks.at(i)->getHours()));
+    const std::unique_ptr<Task> &task = tasks.at(i);
+    m_taskGrid->SetCellValue(wxGridCellCoords(i, 0), task->getDescription());
+    m_taskGrid->SetCellValue(wxGridCellCoords(i, 1), std::to_string(task->getHours()));
   }
   for (int i = 0; i < questionsLength; ++i) {
-    m_questionGrid->SetCellValue(wxGridCellCoords(i, 0), questions.at(i)->getQuestion());
-    m_questionGrid->SetCellValue(wxGridCellCoords(i, 1), questions.at(i)->getAnswer());
+    const std::unique_ptr<Question> &question = questions.at(i);
+    m_questionGrid->SetCellValue(wxGridCellCoords(i, 0), question->getQuestion());
+    m_questionGrid->SetCellValue(wxGridCellCoords(i, 1), question->getAnswer());
   }
+}
+
+void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
+  std::vector<std::unique_ptr<Task>> &tasks = m_model->getTasks();
+  const int row = event.GetRow();
+  const int column = event.GetCol();
+  std::unique_ptr<Task> &task = tasks.at(row);
+  std::string newValue = m_taskGrid->GetCellValue(row, column).ToStdString();
+  if (column == 0) {
+    if (newValue.empty()) {
+      event.Veto();
+      wxMessageBox("Please enter a non-empty description.", invalidValueTitle);
+    } else {
+      task->setDescription(newValue);
+    }
+  } else if (column == 1) {
+    const int hours = std::stoi(newValue);
+    if (hours <= 0) {
+      event.Veto();
+      wxMessageBox("Please enter a positive hour amount.", invalidValueTitle);
+    } else {
+      task->setHours(hours);
+    }
+  } else {
+    event.Veto();
+  }
+  event.Skip();
+}
+
+void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
+  std::vector<std::unique_ptr<Question>> &questions = m_model->getQuestions();
+  const int row = event.GetRow();
+  const int column = event.GetCol();
+  std::unique_ptr<Question> &question = questions.at(row);
+  std::string newValue = m_questionGrid->GetCellValue(row, column).ToStdString();
+  if (column == 0) {
+    if (newValue.empty()) {
+      event.Veto();
+      wxMessageBox("Please enter a non-empty question.", invalidValueTitle);
+    } else {
+      question->setQuestion(newValue);
+    }
+  } else if (column == 1) {
+    question->setAnswer(newValue);
+  } else {
+    event.Veto();
+  }
+  event.Skip();
 }
 
 void EstimatorFrame::onExit(wxCommandEvent &event) {
