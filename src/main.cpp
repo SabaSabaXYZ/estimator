@@ -35,6 +35,7 @@ void resizeGrid(wxSizeEvent &event) {
 
 bool EstimatorApp::OnInit() {
   try {
+    wxApp::SetAppearance(Appearance::System);
     EstimatorFrame *frame = new EstimatorFrame();
     frame->Show(true);
     return true;
@@ -61,6 +62,7 @@ EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator"), m_model
   m_model->subscribe(this);
   initializeMenu();
   initializeGeneralLayout();
+  update();
 }
 
 void EstimatorFrame::initializeMenu() {
