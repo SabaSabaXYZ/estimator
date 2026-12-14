@@ -76,6 +76,13 @@ void Model::setBuffer(unsigned int buffer) {
   notify();
 }
 
+void Model::reset() {
+  m_tasks.clear();
+  m_questions.clear();
+  m_buffer = 0;
+  notify();
+}
+
 Task::Task(std::string description, unsigned int hours) : Subject::Subject(), m_description(description), m_hours(hours) {
 }
 

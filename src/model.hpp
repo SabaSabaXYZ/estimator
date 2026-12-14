@@ -46,6 +46,7 @@ class Model : public Subject, public Observer {
     void deleteTask(int index);
     void deleteQuestion(int index);
     void setBuffer(unsigned int buffer);
+    void reset();
     unsigned long getSubtotal();
     unsigned long getTotal();
   private:

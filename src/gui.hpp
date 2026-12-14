@@ -10,6 +10,7 @@
 #include <wx/wx.h>
 #endif
 
+#include <wx/filename.h>
 #include <wx/grid.h>
 #include <wx/spinctrl.h>
 
@@ -30,6 +31,10 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void initializeGeneralLayout();
     void initializeEstimatePane(wxPanel *panel);
     void initializeAnalysisPane(wxPanel *panel);
+    void onNew(wxCommandEvent &event);
+    void onOpen(wxCommandEvent &event);
+    void onSave(wxCommandEvent &event);
+    void onSaveAs(wxCommandEvent &event);
     void onExit(wxCommandEvent &event);
     void addTask(wxCommandEvent &event);
     void addQuestion(wxCommandEvent &event);
@@ -40,6 +45,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void onQuestionGridRightClick(wxGridEvent &event);
     void updateStatusText();
     void updateGrids();
+    void updateBuffer();
     std::shared_ptr<Model> m_model;
     wxSpinCtrl *m_bufferField;
     wxTextCtrl *m_descriptionField;
@@ -48,6 +54,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     wxTextCtrl *m_answerField;
     wxGrid *m_taskGrid;
     wxGrid *m_questionGrid;
+    wxFileName *m_filename;
 };
 
 enum WidgetId {

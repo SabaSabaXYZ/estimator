@@ -1,9 +1,11 @@
 #include "gui.hpp"
 #include <limits>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <wx/gbsizer.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
+#include <wx/stdpaths.h>
 
 const int gap = 6;
 const wxString invalidValueTitle = "Invalid Value";
@@ -11,6 +13,7 @@ const wxString emptyDescription = "Please enter a non-empty description.";
 const wxString nonPositiveHours = "Please enter a positive hour amount.";
 const wxString emptyQuestion = "Please enter a non-empty question.";
 const wxString deleteRowLabel = "Delete Row";
+const wxString documentsDirectory = wxStandardPaths::Get().GetDocumentsDir();
 
 wxIMPLEMENT_APP(EstimatorApp);
 
@@ -59,6 +62,7 @@ bool EstimatorApp::OnExceptionInMainLoop() {
 }
 
 EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator"), m_model(std::make_shared<Model>()) {
+  m_filename = new wxFileName();
   m_model->subscribe(this);
   initializeMenu();
   initializeGeneralLayout();
@@ -78,6 +82,10 @@ void EstimatorFrame::initializeMenu() {
   menuBar->Append(menuFile, "&File");
   SetMenuBar(menuBar);
   CreateStatusBar(2);
+  Bind(wxEVT_MENU, &EstimatorFrame::onNew, this, wxID_NEW);
+  Bind(wxEVT_MENU, &EstimatorFrame::onOpen, this, wxID_OPEN);
+  Bind(wxEVT_MENU, &EstimatorFrame::onSave, this, wxID_SAVE);
+  Bind(wxEVT_MENU, &EstimatorFrame::onSaveAs, this, wxID_SAVEAS);
   Bind(wxEVT_MENU, &EstimatorFrame::onExit, this, wxID_EXIT);
 }
 
@@ -166,6 +174,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
 void EstimatorFrame::update() {
   updateStatusText();
   updateGrids();
+  updateBuffer();
 }
 
 void EstimatorFrame::updateStatusText() {
@@ -202,6 +211,10 @@ void EstimatorFrame::updateGrids() {
     m_questionGrid->SetCellValue(wxGridCellCoords(i, 0), question->getQuestion());
     m_questionGrid->SetCellValue(wxGridCellCoords(i, 1), question->getAnswer());
   }
+}
+
+void EstimatorFrame::updateBuffer() {
+  m_bufferField->SetValue(m_model->getBuffer());
 }
 
 void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
@@ -274,6 +287,23 @@ void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
   if (selection == DELETE_ROW_ACTION) {
     m_model->deleteQuestion(row);
   }
+}
+
+void EstimatorFrame::onNew(wxCommandEvent &event) {
+  m_filename->Clear();
+  m_model->reset();
+}
+
+void EstimatorFrame::onOpen(wxCommandEvent &event) {
+  Close(true);
+}
+
+void EstimatorFrame::onSave(wxCommandEvent &event) {
+  Close(true);
+}
+
+void EstimatorFrame::onSaveAs(wxCommandEvent &event) {
+  Close(true);
 }
 
 void EstimatorFrame::onExit(wxCommandEvent &event) {
