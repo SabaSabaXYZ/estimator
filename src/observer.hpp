@@ -1,24 +1,21 @@
 #ifndef OBSERVER_HPP
 #define OBSERVER_HPP
 
-template <typename T>
+#include <vector>
+
 class Observer {
   public:
-    virtual void update(const T &value) = 0;
+    virtual void update() = 0;
 };
 
-template <typename T>
 class Subject {
   public:
-    Subject(Observer<T> *observer) {
-      m_observer = observer;
-    }
+    Subject();
+    void subscribe(Observer *observer);
   protected:
-    void notify(const T &value) {
-      m_observer->update(value);
-    }
+    void notify();
   private:
-    Observer<T> *m_observer;
+    std::vector<Observer *> m_observers;
 };
 
 #endif

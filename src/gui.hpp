@@ -1,6 +1,9 @@
 #ifndef GUI_HPP
 #define GUI_HPP
 
+#include "model.hpp"
+#include "observer.hpp"
+
 #include <wx/wxprec.h>
 
 #ifndef WX_PRECOMP
@@ -10,19 +13,18 @@
 #include <wx/grid.h>
 #include <wx/spinctrl.h>
 
-#include "model.hpp"
-#include "observer.hpp"
+#include <memory>
 
 class EstimatorApp : public wxApp {
   public:
-    virtual bool OnInit();
+    virtual bool OnInit() override;
+    virtual bool OnExceptionInMainLoop() override;
 };
 
-class EstimatorFrame : public wxFrame, public Observer<Model> {
+class EstimatorFrame : public wxFrame, public Observer, public std::enable_shared_from_this<EstimatorFrame> {
   public:
     EstimatorFrame();
-    ~EstimatorFrame();
-    void update(const Model &model) override;
+    void update() override;
   private:
     void initializeMenu();
     void initializeGeneralLayout();
@@ -32,7 +34,7 @@ class EstimatorFrame : public wxFrame, public Observer<Model> {
     void addTask(wxCommandEvent &event);
     void onBufferChange(wxCommandEvent &event);
     void updateStatusText();
-    Model *m_model;
+    std::shared_ptr<Model> m_model;
     wxSpinCtrl *m_bufferField;
     wxTextCtrl *m_descriptionField;
     wxSpinCtrl *m_hoursField;

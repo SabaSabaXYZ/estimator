@@ -2,12 +2,13 @@
 #define MODEL_HPP
 
 #include "observer.hpp"
+#include <memory>
 #include <string>
 #include <vector>
 
-class Task : public Subject<Task> {
+class Task : public Subject {
   public:
-    Task(Observer<Task> *observer, std::string description, unsigned int hours);
+    Task(std::string description, unsigned int hours);
     std::string getDescription();
     unsigned int getHours();
     void setDescription(std::string description);
@@ -17,9 +18,9 @@ class Task : public Subject<Task> {
     unsigned int m_hours;
 };
 
-class Question : public Subject<Question> {
+class Question : public Subject {
   public:
-    Question(Observer<Question> *observer, std::string question, std::string answer);
+    Question(std::string question, std::string answer);
     std::string getQuestion();
     std::string getAnswer();
     void setQuestion(std::string question);
@@ -29,23 +30,19 @@ class Question : public Subject<Question> {
     std::string m_answer;
 };
 
-class Model : public Subject<Model>, public Observer<Task>, public Observer<Question> {
+class Model : public Subject, public Observer {
   public:
-    Model(Observer<Model> *observer);
-    ~Model();
-    void update(const Task &value) override;
-    void update(const Question &value) override;
-    std::vector<Task *> getTasks();
-    std::vector<Question *> getQuestions();
+    Model();
+    void update() override;
     unsigned int getBuffer();
-    void addTask(Task *task);
-    void addQuestion(Question *question);
+    void addTask(std::unique_ptr<Task> task);
+    void addQuestion(std::unique_ptr<Question> question);
     void setBuffer(unsigned int buffer);
     unsigned long getSubtotal();
     unsigned long getTotal();
   private:
-    std::vector<Task *> m_tasks;
-    std::vector<Question *> m_questions;
+    std::vector<std::unique_ptr<Task>> m_tasks;
+    std::vector<std::unique_ptr<Question>> m_questions;
     unsigned int m_buffer;
 };
 

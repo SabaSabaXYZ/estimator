@@ -9,23 +9,37 @@ const int gap = 6;
 wxIMPLEMENT_APP(EstimatorApp);
 
 bool EstimatorApp::OnInit() {
-  EstimatorFrame *frame = new EstimatorFrame();
-  frame->Show(true);
-  return true;
+  try {
+    EstimatorFrame *frame = new EstimatorFrame();
+    frame->Show(true);
+    return true;
+  } catch (const std::exception &exception) {
+    wxLogError("Unhandled std::exception: %s", exception.what());
+  } catch (...) {
+    wxLogError("Unhandled unknown exception");
+  }
+  return false;
 }
 
-EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator") {
-  m_model = new Model(this);
+bool EstimatorApp::OnExceptionInMainLoop() {
+  try {
+    throw;
+  } catch (const std::exception &exception) {
+    wxLogError("Unhandled std::exception: %s", exception.what());
+  } catch (...) {
+    wxLogError("Unhandled unknown exception");
+  }
+  return false;
+}
+
+EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator"), m_model(std::make_shared<Model>()) {
+  m_model->subscribe(this);
   initializeMenu();
   initializeGeneralLayout();
 }
 
-EstimatorFrame::~EstimatorFrame() {
-  delete m_model;
-}
-
 void EstimatorFrame::initializeMenu() {
-  wxMenu *menuFile = new wxMenu;
+  wxMenu *menuFile = new wxMenu();
   menuFile->Append(wxID_NEW);
   menuFile->Append(wxID_OPEN);
   menuFile->AppendSeparator();
@@ -33,7 +47,7 @@ void EstimatorFrame::initializeMenu() {
   menuFile->Append(wxID_SAVEAS);
   menuFile->AppendSeparator();
   menuFile->Append(wxID_EXIT);
-  wxMenuBar *menuBar = new wxMenuBar;
+  wxMenuBar *menuBar = new wxMenuBar();
   menuBar->Append(menuFile, "&File");
   SetMenuBar(menuBar);
   CreateStatusBar(2);
@@ -116,7 +130,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   panel->SetSizer(panelSizer);
 }
 
-void EstimatorFrame::update(const Model &model) {
+void EstimatorFrame::update() {
   updateStatusText();
 }
 
@@ -132,7 +146,7 @@ void EstimatorFrame::onExit(wxCommandEvent &event) {
 }
 
 void EstimatorFrame::addTask(wxCommandEvent &event) {
-  m_model->addTask(new Task(m_model, m_descriptionField->GetValue().ToStdString(), m_hoursField->GetValue()));
+  m_model->addTask(std::make_unique<Task>(m_descriptionField->GetValue().ToStdString(), m_hoursField->GetValue()));
   m_descriptionField->Clear();
   m_hoursField->SetValue(0);
 }
