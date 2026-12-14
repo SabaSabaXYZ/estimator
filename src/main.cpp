@@ -116,7 +116,8 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   addTaskFieldSetSizer->Add(addTaskGridBagSizer, 1, wxEXPAND);
   m_taskGrid = new wxGrid(panel, TASK_TABLE);
   m_taskGrid->CreateGrid(0, 2);
-  m_taskGrid->HideRowLabels();
+  m_taskGrid->DisableDragRowSize();
+  m_taskGrid->SetTabBehaviour(wxGrid::Tab_Leave);
   m_taskGrid->SetColLabelValue(0, "Description");
   m_taskGrid->SetColLabelValue(1, "Hours");
   m_taskGrid->SetColFormatNumber(1);
@@ -148,7 +149,8 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   addQuestionFieldSetSizer->Add(addQuestionGridBagSizer, 1, wxEXPAND);
   m_questionGrid = new wxGrid(panel, QUESTION_TABLE);
   m_questionGrid->CreateGrid(0, 2);
-  m_questionGrid->HideRowLabels();
+  m_questionGrid->DisableDragRowSize();
+  m_questionGrid->SetTabBehaviour(wxGrid::Tab_Leave);
   m_questionGrid->SetColLabelValue(0, "Question");
   m_questionGrid->SetColLabelValue(1, "Answer");
   m_questionGrid->Bind(wxEVT_SIZE, &resizeGrid);
