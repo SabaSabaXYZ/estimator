@@ -32,6 +32,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void initializeAnalysisPane(wxPanel *panel);
     void onExit(wxCommandEvent &event);
     void addTask(wxCommandEvent &event);
+    void addQuestion(wxCommandEvent &event);
     void onBufferChange(wxCommandEvent &event);
     void onTaskCellChange(wxGridEvent &event);
     void onQuestionCellChange(wxGridEvent &event);

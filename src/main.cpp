@@ -7,6 +7,9 @@
 
 const int gap = 6;
 const wxString invalidValueTitle = "Invalid Value";
+const wxString emptyDescription = "Please enter a non-empty description.";
+const wxString nonPositiveHours = "Please enter a positive hour amount.";
+const wxString emptyQuestion = "Please enter a non-empty question.";
 
 wxIMPLEMENT_APP(EstimatorApp);
 
@@ -143,12 +146,12 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid->HideRowLabels();
   m_questionGrid->SetColLabelValue(0, "Question");
   m_questionGrid->SetColLabelValue(1, "Answer");
-  m_questionGrid->SetColFormatNumber(1);
   m_questionGrid->Bind(wxEVT_SIZE, &resizeGrid);
   m_questionGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onQuestionCellChange, this);
   panelSizer->Add(addQuestionFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_questionGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
+  Bind(wxEVT_COMMAND_BUTTON_CLICKED, &EstimatorFrame::addQuestion, this, QUESTION_CREATE_BUTTON);
 }
 
 void EstimatorFrame::update() {
@@ -197,11 +200,11 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
   const int row = event.GetRow();
   const int column = event.GetCol();
   std::unique_ptr<Task> &task = tasks.at(row);
-  std::string newValue = m_taskGrid->GetCellValue(row, column).ToStdString();
+  std::string newValue = m_taskGrid->GetCellValue(row, column).Trim().ToStdString();
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
-      wxMessageBox("Please enter a non-empty description.", invalidValueTitle);
+      wxMessageBox(emptyDescription, invalidValueTitle);
     } else {
       task->setDescription(newValue);
     }
@@ -209,7 +212,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
     const int hours = std::stoi(newValue);
     if (hours <= 0) {
       event.Veto();
-      wxMessageBox("Please enter a positive hour amount.", invalidValueTitle);
+      wxMessageBox(nonPositiveHours, invalidValueTitle);
     } else {
       task->setHours(hours);
     }
@@ -224,11 +227,11 @@ void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
   const int row = event.GetRow();
   const int column = event.GetCol();
   std::unique_ptr<Question> &question = questions.at(row);
-  std::string newValue = m_questionGrid->GetCellValue(row, column).ToStdString();
+  std::string newValue = m_questionGrid->GetCellValue(row, column).Trim().ToStdString();
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
-      wxMessageBox("Please enter a non-empty question.", invalidValueTitle);
+      wxMessageBox(emptyQuestion, invalidValueTitle);
     } else {
       question->setQuestion(newValue);
     }
@@ -245,9 +248,31 @@ void EstimatorFrame::onExit(wxCommandEvent &event) {
 }
 
 void EstimatorFrame::addTask(wxCommandEvent &event) {
-  m_model->addTask(std::make_unique<Task>(m_descriptionField->GetValue().ToStdString(), m_hoursField->GetValue()));
+  const std::string description = m_descriptionField->GetValue().Trim().ToStdString();
+  const int hours = m_hoursField->GetValue();
+  if (description.empty()) {
+    wxMessageBox(emptyDescription, invalidValueTitle);
+    return;
+  }
+  if (hours <= 0) {
+    wxMessageBox(nonPositiveHours, invalidValueTitle);
+    return;
+  }
+  m_model->addTask(std::make_unique<Task>(description, hours));
   m_descriptionField->Clear();
   m_hoursField->SetValue(0);
+}
+
+void EstimatorFrame::addQuestion(wxCommandEvent &event) {
+  const std::string question = m_questionField->GetValue().Trim().ToStdString();
+  const std::string answer = m_answerField->GetValue().Trim().ToStdString();
+  if (question.empty()) {
+    wxMessageBox(emptyQuestion, invalidValueTitle);
+    return;
+  }
+  m_model->addQuestion(std::make_unique<Question>(question, answer));
+  m_questionField->Clear();
+  m_answerField->Clear();
 }
 
 void EstimatorFrame::onBufferChange(wxCommandEvent &event) {
