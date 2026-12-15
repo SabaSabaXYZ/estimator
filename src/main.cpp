@@ -291,6 +291,10 @@ void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
 void EstimatorFrame::onNew(wxCommandEvent &event) {
   if (wxMessageBox("Are you sure you want to start a new estimate?", "New", wxYES_NO | wxCENTRE | wxICON_QUESTION) == wxYES) {
     m_filename->Clear();
+    m_descriptionField->Clear();
+    m_hoursField->SetValue(0);
+    m_questionField->Clear();
+    m_answerField->Clear();
     m_model->reset();
   }
 }
