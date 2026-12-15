@@ -1,7 +1,7 @@
 #include "gui.hpp"
 #include <limits>
 #include <string>
-#include <wx/file.h>
+#include <wx/filedlg.h>
 #include <wx/gbsizer.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
@@ -13,7 +13,6 @@ const wxString emptyDescription = "Please enter a non-empty description.";
 const wxString nonPositiveHours = "Please enter a positive hour amount.";
 const wxString emptyQuestion = "Please enter a non-empty question.";
 const wxString deleteRowLabel = "Delete Row";
-const wxString documentsDirectory = wxStandardPaths::Get().GetDocumentsDir();
 
 wxIMPLEMENT_APP(EstimatorApp);
 
@@ -39,6 +38,7 @@ void resizeGrid(wxSizeEvent &event) {
 bool EstimatorApp::OnInit() {
   try {
     wxApp::SetAppearance(Appearance::System);
+    wxSetWorkingDirectory(wxStandardPaths::Get().GetDocumentsDir());
     EstimatorFrame *frame = new EstimatorFrame();
     frame->Show(true);
     return true;
@@ -301,17 +301,10 @@ void EstimatorFrame::onNew(wxCommandEvent &event) {
 }
 
 void EstimatorFrame::onOpen(wxCommandEvent &event) {
-  wxString openDirectory;
-  if (m_filename->DirExists()) {
-    openDirectory = m_filename->GetPathWithSep();
-  } else {
-    openDirectory = documentsDirectory;
-  }
-  wxFileDialog dialog(this, _("Open File"), openDirectory, "", "JSON files (*.json)|*.json|All files|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_PREVIEW);
-  if (dialog.ShowModal() == wxCANCEL) {
+  wxString openFilePath = wxFileSelector("Open File", "", "", ".json", "JSON files (*.json)|*.json|All files|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_CHANGE_DIR, this);
+  if (openFilePath.empty()) {
     return;
   }
-  wxString openFilePath = dialog.GetPath();
   wxFile inputFile(openFilePath);
   if (!inputFile.IsOpened()) {
     wxLogError("Cannot open file '%s'.", openFilePath);
