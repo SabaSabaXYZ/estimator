@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.28.3)
 project(Estimator LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(wxBUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(wxBUILD_SAMPLES OFF CACHE BOOL "" FORCE)
@@ -31,6 +32,10 @@ endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE wx::core wx::base nlohmann_json::nlohmann_json)
 if(MINGW)
   target_link_options(${PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++ -static)
+endif()
+
+if(MINGW AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
+  target_link_options(${PROJECT_NAME} PRIVATE -Wl,--allow-multiple-definition)
 endif()
 
 if(WIN32)
