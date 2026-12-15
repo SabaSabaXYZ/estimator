@@ -1,6 +1,7 @@
 #include "gui.hpp"
 #include <limits>
 #include <string>
+#include <wx/file.h>
 #include <wx/gbsizer.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
@@ -300,7 +301,26 @@ void EstimatorFrame::onNew(wxCommandEvent &event) {
 }
 
 void EstimatorFrame::onOpen(wxCommandEvent &event) {
-  Close(true);
+  wxString openDirectory;
+  if (m_filename->DirExists()) {
+    openDirectory = m_filename->GetPathWithSep();
+  } else {
+    openDirectory = documentsDirectory;
+  }
+  wxFileDialog dialog(this, _("Open File"), openDirectory, "", "JSON files (*.json)|*.json|All files|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_PREVIEW);
+  if (dialog.ShowModal() == wxCANCEL) {
+    return;
+  }
+  wxString openFilePath = dialog.GetPath();
+  wxFile inputFile(openFilePath);
+  if (!inputFile.IsOpened()) {
+    wxLogError("Cannot open file '%s'.", openFilePath);
+    return;
+  }
+  wxString contents;
+  inputFile.ReadAll(&contents);
+  m_model->fromJson(contents.ToStdString());
+  m_filename->Assign(openFilePath);
 }
 
 void EstimatorFrame::onSave(wxCommandEvent &event) {

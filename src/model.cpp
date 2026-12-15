@@ -86,6 +86,7 @@ void Model::reset() {
 
 void Model::fromJson(std::string input) {
   using nlohmann::json;
+  notify();
 }
 
 std::string Model::toJson() {
