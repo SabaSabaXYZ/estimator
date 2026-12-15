@@ -46,6 +46,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void updateStatusText();
     void updateGrids();
     void updateBuffer();
+    bool writeToFile(const wxString &path);
     std::shared_ptr<Model> m_model;
     wxSpinCtrl *m_bufferField;
     wxTextCtrl *m_descriptionField;

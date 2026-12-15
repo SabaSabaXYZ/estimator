@@ -224,7 +224,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
-      wxMessageBox(emptyDescription, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
+      wxMessageBox(emptyDescription, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     } else {
       m_model->updateDescription(row, newValue);
     }
@@ -232,7 +232,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
     const int hours = std::stoi(newValue);
     if (hours <= 0) {
       event.Veto();
-      wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
+      wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     } else {
       m_model->updateHours(row, hours);
     }
@@ -249,7 +249,7 @@ void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
   if (column == 0) {
     if (newValue.empty()) {
       event.Veto();
-      wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
+      wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     } else {
       m_model->updateQuestion(row, newValue);
     }
@@ -290,7 +290,7 @@ void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
 }
 
 void EstimatorFrame::onNew(wxCommandEvent &event) {
-  if (wxMessageBox("Are you sure you want to start a new estimate?", "New", wxYES_NO | wxCENTRE | wxICON_QUESTION) == wxYES) {
+  if (wxMessageBox("Are you sure you want to start a new estimate?", "New", wxYES_NO | wxCENTRE | wxICON_QUESTION, this) == wxYES) {
     m_filename->Clear();
     m_descriptionField->Clear();
     m_hoursField->SetValue(0);
@@ -317,11 +317,34 @@ void EstimatorFrame::onOpen(wxCommandEvent &event) {
 }
 
 void EstimatorFrame::onSave(wxCommandEvent &event) {
-  Close(true);
+  if (m_filename->Exists()) {
+    writeToFile(m_filename->GetFullPath());
+  } else {
+    onSaveAs(event);
+  }
 }
 
 void EstimatorFrame::onSaveAs(wxCommandEvent &event) {
-  Close(true);
+  wxString saveFilePath = wxFileSelector("Save File", "", "", ".json", "JSON files (*.json)|*.json|All files|*", wxFD_SAVE | wxFD_OVERWRITE_PROMPT | wxFD_CHANGE_DIR, this);
+  if (saveFilePath.empty()) {
+    return;
+  }
+  if (writeToFile(saveFilePath)) {
+    m_filename->Assign(saveFilePath);
+  }
+}
+
+bool EstimatorFrame::writeToFile(const wxString &path) {
+  wxFile saveFile;
+  saveFile.Create(path, true);
+  if (!saveFile.Write(m_model->toJson())) {
+    wxLogError("Failed to save to '%s'.", path);
+    saveFile.Close();
+    return false;
+  }
+  saveFile.Close();
+  wxMessageBox("Save is successful.", "Save File", wxOK | wxCENTRE | wxICON_INFORMATION, this);
+  return true;
 }
 
 void EstimatorFrame::onExit(wxCommandEvent &event) {
@@ -332,11 +355,11 @@ void EstimatorFrame::addTask(wxCommandEvent &event) {
   const std::string description = m_descriptionField->GetValue().Trim().ToStdString();
   const int hours = m_hoursField->GetValue();
   if (description.empty()) {
-    wxMessageBox(emptyDescription, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
+    wxMessageBox(emptyDescription, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     return;
   }
   if (hours <= 0) {
-    wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
+    wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     return;
   }
   m_model->addTask(std::make_unique<Task>(description, hours));
@@ -348,7 +371,7 @@ void EstimatorFrame::addQuestion(wxCommandEvent &event) {
   const std::string question = m_questionField->GetValue().Trim().ToStdString();
   const std::string answer = m_answerField->GetValue().Trim().ToStdString();
   if (question.empty()) {
-    wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING);
+    wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     return;
   }
   m_model->addQuestion(std::make_unique<Question>(question, answer));
