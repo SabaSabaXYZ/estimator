@@ -56,6 +56,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     wxGrid *m_taskGrid;
     wxGrid *m_questionGrid;
     wxFileName *m_filename;
+    bool m_dirty;
 };
 
 enum WidgetId {

@@ -13,6 +13,7 @@ const wxString emptyDescription = "Please enter a non-empty description.";
 const wxString nonPositiveHours = "Please enter a positive hour amount.";
 const wxString emptyQuestion = "Please enter a non-empty question.";
 const wxString deleteRowLabel = "Delete Row";
+const wxString saveFileTitle = "Save File";
 
 wxIMPLEMENT_APP(EstimatorApp);
 
@@ -67,6 +68,7 @@ EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator"), m_model
   initializeMenu();
   initializeGeneralLayout();
   update();
+  m_dirty = false;
 }
 
 void EstimatorFrame::initializeMenu() {
@@ -78,8 +80,12 @@ void EstimatorFrame::initializeMenu() {
   menuFile->Append(wxID_SAVEAS);
   menuFile->AppendSeparator();
   menuFile->Append(wxID_EXIT);
+  wxMenu *menuEdit = new wxMenu();
+  menuEdit->Append(wxID_UNDO);
+  menuEdit->Append(wxID_REDO);
   wxMenuBar *menuBar = new wxMenuBar();
   menuBar->Append(menuFile, "&File");
+  menuBar->Append(menuEdit, "&Edit");
   SetMenuBar(menuBar);
   CreateStatusBar(2);
   Bind(wxEVT_MENU, &EstimatorFrame::onNew, this, wxID_NEW);
@@ -172,6 +178,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
 }
 
 void EstimatorFrame::update() {
+  m_dirty = true;
   updateStatusText();
   updateGrids();
   updateBuffer();
@@ -325,7 +332,7 @@ void EstimatorFrame::onSave(wxCommandEvent &event) {
 }
 
 void EstimatorFrame::onSaveAs(wxCommandEvent &event) {
-  wxString saveFilePath = wxFileSelector("Save File", "", "", ".json", "JSON files (*.json)|*.json|All files|*", wxFD_SAVE | wxFD_OVERWRITE_PROMPT | wxFD_CHANGE_DIR, this);
+  wxString saveFilePath = wxFileSelector(saveFileTitle, "", "", ".json", "JSON files (*.json)|*.json|All files|*", wxFD_SAVE | wxFD_OVERWRITE_PROMPT | wxFD_CHANGE_DIR, this);
   if (saveFilePath.empty()) {
     return;
   }
@@ -343,11 +350,15 @@ bool EstimatorFrame::writeToFile(const wxString &path) {
     return false;
   }
   saveFile.Close();
-  wxMessageBox("Save is successful.", "Save File", wxOK | wxCENTRE | wxICON_INFORMATION, this);
+  m_dirty = false;
+  wxMessageBox("Changes saved successfully.", saveFileTitle, wxOK | wxCENTRE | wxICON_INFORMATION, this);
   return true;
 }
 
 void EstimatorFrame::onExit(wxCommandEvent &event) {
+  if (m_dirty && wxMessageBox("You have unsaved changes. Would you like to save them?", "Unsaved Changes", wxYES_NO | wxCENTRE | wxICON_EXCLAMATION, this) == wxYES) {
+    onSave(event);
+  }
   Close(true);
 }
 
