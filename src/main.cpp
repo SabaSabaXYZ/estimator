@@ -358,6 +358,7 @@ void EstimatorFrame::onOpen(wxCommandEvent &event) {
   inputFile.ReadAll(&contents);
   model->fromJson(contents.ToStdString());
   m_filename->Assign(openFilePath);
+  m_dirty = false;
 }
 
 void EstimatorFrame::onSave(wxCommandEvent &event) {
