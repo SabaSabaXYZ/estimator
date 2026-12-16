@@ -2,6 +2,7 @@
 #include <cmath>
 #include <nlohmann/json.hpp>
 #include <numeric>
+#include <ranges>
 
 ModelManager::ModelManager() : Subject::Subject(), m_undo(std::stack<Model>()), m_redo(std::stack<Model>()), m_current(std::make_unique<Model>()) {
   m_current->subscribe(this);
@@ -150,8 +151,19 @@ std::string Model::toJson() const {
   return "";
 }
 
+template<typename T, typename = std::enable_if<std::is_base_of<Serializable, T>::value>>
+const std::string joinAsText(const std::vector<T> &values) {
+  std::string result;
+  for (char c : values | std::views::transform([](const T &value) { return value.toText(); }) | std::views::join_with(std::string_view("\n"))) {
+    result.push_back(c);
+  }
+  return result;
+}
+
 std::string Model::toText() const {
-  return "";
+  const std::string questionText = joinAsText(m_questions);
+  const std::string taskText = joinAsText(m_tasks);
+  return questionText + "\n" + taskText + "\nSubtotal: " + std::to_string(getSubtotal()) + "\nTotal: " + std::to_string(getTotal());
 }
 
 Task::Task(std::string description, unsigned int hours) : Subject::Subject(), m_description(description), m_hours(hours) {
