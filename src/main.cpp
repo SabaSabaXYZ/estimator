@@ -91,7 +91,7 @@ void EstimatorFrame::initializeMenu() {
   menuBar->Append(menuEdit, "&Edit");
   menuBar->Append(menuHelp, "&Help");
   SetMenuBar(menuBar);
-  CreateStatusBar(2);
+  CreateStatusBar(4);
   Bind(wxEVT_MENU, &EstimatorFrame::onNew, this, wxID_NEW);
   Bind(wxEVT_MENU, &EstimatorFrame::onOpen, this, wxID_OPEN);
   Bind(wxEVT_MENU, &EstimatorFrame::onSave, this, wxID_SAVE);
@@ -215,10 +215,11 @@ void EstimatorFrame::updateUndoRedo() {
 
 void EstimatorFrame::updateStatusText() {
   const std::unique_ptr<Model> &model = m_manager->getModel();
-  std::string subtotal = "Subtotal: " + std::to_string(model->getSubtotal()) + " hours";
+  SetStatusText("File: " + m_filename->GetFullName(), 0);
   std::string total = "Total: " + std::to_string(model->getTotal()) + " hours";
-  SetStatusText(subtotal, 0);
-  SetStatusText(total, 1);
+  std::string subtotal = "Subtotal: " + std::to_string(model->getSubtotal()) + " hours";
+  SetStatusText(subtotal, 1);
+  SetStatusText(total, 2);
 }
 
 void EstimatorFrame::updateGrids() {
@@ -385,6 +386,7 @@ void EstimatorFrame::onSaveAs(wxCommandEvent &event) {
   }
   if (writeToFile(saveFilePath)) {
     m_filename->Assign(saveFilePath);
+    updateStatusText();
   }
 }
 
