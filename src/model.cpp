@@ -42,6 +42,7 @@ void ModelManager::redo() {
 void ModelManager::clearUndoRedo() {
   m_undo = {};
   m_redo = {};
+  notify();
 }
 
 bool ModelManager::hasUndo() {
