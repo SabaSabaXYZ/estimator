@@ -3,26 +3,27 @@
 
 #include "observer.hpp"
 #include <memory>
+#include <stack>
 #include <string>
 #include <vector>
 
 class Serializable {
   public:
     virtual void fromJson(std::string input) = 0;
-    virtual std::string toJson() = 0;
-    virtual std::string toText() = 0;
+    [[nodiscard]] virtual std::string toJson() const = 0;
+    [[nodiscard]] virtual std::string toText() const = 0;
 };
 
 class Task : public Subject, public Serializable {
   public:
     Task(std::string description, unsigned int hours);
-    std::string getDescription();
-    unsigned int getHours();
+    [[nodiscard]] std::string getDescription() const;
+    [[nodiscard]] unsigned int getHours() const;
     void setDescription(std::string description);
     void setHours(unsigned int hours);
     void fromJson(std::string input) override;
-    std::string toJson() override;
-    std::string toText() override;
+    [[nodiscard]] std::string toJson() const override;
+    [[nodiscard]] std::string toText() const override;
   private:
     std::string m_description;
     unsigned int m_hours;
@@ -31,13 +32,13 @@ class Task : public Subject, public Serializable {
 class Question : public Subject, public Serializable {
   public:
     Question(std::string question, std::string answer);
-    std::string getQuestion();
-    std::string getAnswer();
+    [[nodiscard]] std::string getQuestion() const;
+    [[nodiscard]] std::string getAnswer() const;
     void setQuestion(std::string question);
     void setAnswer(std::string answer);
     void fromJson(std::string input) override;
-    std::string toJson() override;
-    std::string toText() override;
+    [[nodiscard]] std::string toJson() const override;
+    [[nodiscard]] std::string toText() const override;
   private:
     std::string m_question;
     std::string m_answer;
@@ -47,11 +48,11 @@ class Model : public Subject, public Observer, public Serializable {
   public:
     Model();
     void update() override;
-    unsigned int getBuffer();
-    const std::vector<std::unique_ptr<Task>> &getTasks();
-    const std::vector<std::unique_ptr<Question>> &getQuestions();
-    void addTask(std::unique_ptr<Task> task);
-    void addQuestion(std::unique_ptr<Question> question);
+    [[nodiscard]] unsigned int getBuffer() const;
+    [[nodiscard]] const std::vector<Task> &getTasks() const;
+    [[nodiscard]] const std::vector<Question> &getQuestions() const;
+    void addTask(Task task);
+    void addQuestion(Question question);
     void updateDescription(int index, std::string description);
     void updateHours(int index, int hours);
     void updateQuestion(int index, std::string question);
@@ -61,14 +62,29 @@ class Model : public Subject, public Observer, public Serializable {
     void setBuffer(unsigned int buffer);
     void reset();
     void fromJson(std::string input) override;
-    std::string toJson() override;
-    std::string toText() override;
-    unsigned long getSubtotal();
-    unsigned long getTotal();
+    [[nodiscard]] std::string toJson() const override;
+    [[nodiscard]] std::string toText() const override;
+    [[nodiscard]] unsigned long getSubtotal() const;
+    [[nodiscard]] unsigned long getTotal() const;
   private:
-    std::vector<std::unique_ptr<Task>> m_tasks;
-    std::vector<std::unique_ptr<Question>> m_questions;
+    std::vector<Task> m_tasks;
+    std::vector<Question> m_questions;
     unsigned int m_buffer;
+};
+
+class ModelManager : public Subject, public Observer {
+  public:
+    ModelManager();
+    void update() override;
+    [[nodiscard]] std::unique_ptr<Model> &getModel();
+    void undo();
+    void redo();
+    [[nodiscard]] bool hasUndo();
+    [[nodiscard]] bool hasRedo();
+  private:
+    std::stack<Model> m_undo;
+    std::stack<Model> m_redo;
+    std::unique_ptr<Model> m_current;
 };
 
 #endif

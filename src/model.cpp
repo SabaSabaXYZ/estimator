@@ -3,63 +3,104 @@
 #include <nlohmann/json.hpp>
 #include <numeric>
 
-Model::Model() : Subject::Subject(), m_tasks(std::vector<std::unique_ptr<Task>>()), m_questions(std::vector<std::unique_ptr<Question>>()), m_buffer(0) {
+ModelManager::ModelManager() : Subject::Subject(), m_undo(std::stack<Model>()), m_redo(std::stack<Model>()), m_current(std::make_unique<Model>()) {
+  m_current->subscribe(this);
+}
+
+void ModelManager::update() {
+  m_redo = {};
+  notify();
+}
+
+std::unique_ptr<Model> &ModelManager::getModel() {
+  return m_current;
+}
+
+void ModelManager::undo() {
+  if (m_undo.empty()) {
+    return;
+  }
+  m_redo.push(*m_current);
+  m_current = std::make_unique<Model>(m_undo.top());
+  m_undo.pop();
+  notify();
+}
+
+void ModelManager::redo() {
+  if (m_redo.empty()) {
+    return;
+  }
+  m_undo.push(*m_current);
+  m_current = std::make_unique<Model>(m_redo.top());
+  m_redo.pop();
+  notify();
+}
+
+bool ModelManager::hasUndo() {
+  return m_undo.empty();
+}
+
+bool ModelManager::hasRedo() {
+  return m_redo.empty();
+}
+
+Model::Model() : Subject::Subject(), m_tasks(std::vector<Task>()), m_questions(std::vector<Question>()), m_buffer(0) {
 }
 
 void Model::update() {
   notify();
 }
 
-unsigned long Model::getSubtotal() {
-  return std::transform_reduce(m_tasks.begin(), m_tasks.end(), 0L, std::plus<unsigned long>(), [](const std::unique_ptr<Task> &task) { return static_cast<unsigned long>(task->getHours()); });
+unsigned long Model::getSubtotal() const {
+  return std::transform_reduce(m_tasks.begin(), m_tasks.end(), 0L, std::plus<unsigned long>(), [](const Task &task) { return static_cast<unsigned long>(task.getHours()); });
 }
 
-unsigned long Model::getTotal() {
+unsigned long Model::getTotal() const {
   return std::ceil(getSubtotal() * (1.0 + static_cast<double>(m_buffer) / 100.0));
 }
 
-unsigned int Model::getBuffer() {
+unsigned int Model::getBuffer() const {
   return m_buffer;
 }
 
-const std::vector<std::unique_ptr<Task>> &Model::getTasks() {
+const std::vector<Task> &Model::getTasks() const {
   return m_tasks;
 }
 
-const std::vector<std::unique_ptr<Question>> &Model::getQuestions() {
+const std::vector<Question> &Model::getQuestions() const {
   return m_questions;
 }
 
-void Model::addTask(std::unique_ptr<Task> task) {
-  task->subscribe(this);
-  m_tasks.push_back(std::move(task));
+void Model::addTask(Task task) {
+  task.subscribe(this);
+  m_tasks.push_back(task);
   notify();
 }
 
-void Model::addQuestion(std::unique_ptr<Question> question) {
-  question->subscribe(this);
-  m_questions.push_back(std::move(question));
+void Model::addQuestion(Question question) {
+  question.subscribe(this);
+  m_questions.push_back(question);
   notify();
 }
 
 void Model::updateDescription(int index, std::string description) {
-  std::unique_ptr<Task> &task = m_tasks.at(index);
-  task->setDescription(description);
+  Task &task = m_tasks.at(index);
+  task.setDescription(description);
 }
 
 void Model::updateHours(int index, int hours) {
-  std::unique_ptr<Task> &task = m_tasks.at(index);
-  task->setHours(hours);
+  Task &task = m_tasks.at(index);
+  task.setHours(hours);
 }
 
 void Model::updateQuestion(int index, std::string question) {
-  std::unique_ptr<Question> &currentQuestion = m_questions.at(index);
-  currentQuestion->setQuestion(question);
+  Question &currentQuestion = m_questions.at(index);
+  currentQuestion.setQuestion(question);
 }
 
 void Model::updateAnswer(int index, std::string answer) {
-  std::unique_ptr<Question> &currentQuestion = m_questions.at(index);
-  currentQuestion->setAnswer(answer);
+  Question &currentQuestion = m_questions.at(index);
+  currentQuestion.setAnswer(answer);
 }
 
 void Model::deleteTask(int index) {
@@ -89,23 +130,23 @@ void Model::fromJson(std::string input) {
   notify();
 }
 
-std::string Model::toJson() {
+std::string Model::toJson() const {
   using nlohmann::json;
   return "";
 }
 
-std::string Model::toText() {
+std::string Model::toText() const {
   return "";
 }
 
 Task::Task(std::string description, unsigned int hours) : Subject::Subject(), m_description(description), m_hours(hours) {
 }
 
-std::string Task::getDescription() {
+std::string Task::getDescription() const {
   return m_description;
 }
 
-unsigned int Task::getHours() {
+unsigned int Task::getHours() const {
   return m_hours;
 }
 
@@ -123,23 +164,23 @@ void Task::fromJson(std::string input) {
   using nlohmann::json;
 }
 
-std::string Task::toJson() {
+std::string Task::toJson() const {
   using nlohmann::json;
   return "";
 }
 
-std::string Task::toText() {
+std::string Task::toText() const {
   return "- " + m_description + " → " + std::to_string(m_hours) + "\n";
 }
 
 Question::Question(std::string question, std::string answer) : Subject::Subject(), m_question(question), m_answer(answer) {
 }
 
-std::string Question::getQuestion() {
+std::string Question::getQuestion() const {
   return m_question;
 }
 
-std::string Question::getAnswer() {
+std::string Question::getAnswer() const {
   return m_answer;
 }
 
@@ -157,11 +198,11 @@ void Question::fromJson(std::string input) {
   using nlohmann::json;
 }
 
-std::string Question::toJson() {
+std::string Question::toJson() const {
   using nlohmann::json;
   return "";
 }
 
-std::string Question::toText() {
+std::string Question::toText() const {
   return "Q: " + m_question + "\nA: " + m_answer + "\n";
 }

@@ -62,9 +62,9 @@ bool EstimatorApp::OnExceptionInMainLoop() {
   return false;
 }
 
-EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator"), m_model(std::make_shared<Model>()) {
+EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator"), m_manager(std::make_shared<ModelManager>()) {
   m_filename = new wxFileName();
-  m_model->subscribe(this);
+  m_manager->subscribe(this);
   initializeMenu();
   initializeGeneralLayout();
   update();
@@ -185,15 +185,18 @@ void EstimatorFrame::update() {
 }
 
 void EstimatorFrame::updateStatusText() {
-  std::string subtotal = "Subtotal: " + std::to_string(m_model->getSubtotal());
-  std::string total = "Total: " + std::to_string(m_model->getTotal());
+  const std::unique_ptr<Model> &model = m_manager->getModel();
+  std::string subtotal = "Subtotal: " + std::to_string(model->getSubtotal());
+  std::string total = "Total: " + std::to_string(model->getTotal());
   SetStatusText(subtotal, 0);
   SetStatusText(total, 1);
 }
 
 void EstimatorFrame::updateGrids() {
-  const std::vector<std::unique_ptr<Task>> &tasks = m_model->getTasks();
-  const std::vector<std::unique_ptr<Question>> &questions = m_model->getQuestions();
+  const std::unique_ptr<Model> &model = m_manager->getModel();
+  std::string subtotal = "Subtotal: " + std::to_string(model->getSubtotal());
+  const std::vector<Task> &tasks = model->getTasks();
+  const std::vector<Question> &questions = model->getQuestions();
   const int tasksLength = tasks.size();
   const int questionsLength = questions.size();
   const int taskGridRowCount = m_taskGrid->GetNumberRows();
@@ -209,22 +212,23 @@ void EstimatorFrame::updateGrids() {
     m_questionGrid->DeleteRows(0, questionGridRowCount - questionsLength);
   }
   for (int i = 0; i < tasksLength; ++i) {
-    const std::unique_ptr<Task> &task = tasks.at(i);
-    m_taskGrid->SetCellValue(wxGridCellCoords(i, 0), task->getDescription());
-    m_taskGrid->SetCellValue(wxGridCellCoords(i, 1), std::to_string(task->getHours()));
+    const Task &task = tasks.at(i);
+    m_taskGrid->SetCellValue(wxGridCellCoords(i, 0), task.getDescription());
+    m_taskGrid->SetCellValue(wxGridCellCoords(i, 1), std::to_string(task.getHours()));
   }
   for (int i = 0; i < questionsLength; ++i) {
-    const std::unique_ptr<Question> &question = questions.at(i);
-    m_questionGrid->SetCellValue(wxGridCellCoords(i, 0), question->getQuestion());
-    m_questionGrid->SetCellValue(wxGridCellCoords(i, 1), question->getAnswer());
+    const Question &question = questions.at(i);
+    m_questionGrid->SetCellValue(wxGridCellCoords(i, 0), question.getQuestion());
+    m_questionGrid->SetCellValue(wxGridCellCoords(i, 1), question.getAnswer());
   }
 }
 
 void EstimatorFrame::updateBuffer() {
-  m_bufferField->SetValue(m_model->getBuffer());
+  m_bufferField->SetValue(m_manager->getModel()->getBuffer());
 }
 
 void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   const int row = event.GetRow();
   const int column = event.GetCol();
   std::string newValue = m_taskGrid->GetCellValue(row, column).Trim().ToStdString();
@@ -233,7 +237,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
       event.Veto();
       wxMessageBox(emptyDescription, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     } else {
-      m_model->updateDescription(row, newValue);
+      model->updateDescription(row, newValue);
     }
   } else if (column == 1) {
     const int hours = std::stoi(newValue);
@@ -241,7 +245,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
       event.Veto();
       wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     } else {
-      m_model->updateHours(row, hours);
+      model->updateHours(row, hours);
     }
   } else {
     event.Veto();
@@ -250,6 +254,7 @@ void EstimatorFrame::onTaskCellChange(wxGridEvent &event) {
 }
 
 void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   const int row = event.GetRow();
   const int column = event.GetCol();
   std::string newValue = m_questionGrid->GetCellValue(row, column).Trim().ToStdString();
@@ -258,10 +263,10 @@ void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
       event.Veto();
       wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     } else {
-      m_model->updateQuestion(row, newValue);
+      model->updateQuestion(row, newValue);
     }
   } else if (column == 1) {
-    m_model->updateAnswer(row, newValue);
+    model->updateAnswer(row, newValue);
   } else {
     event.Veto();
   }
@@ -269,6 +274,7 @@ void EstimatorFrame::onQuestionCellChange(wxGridEvent &event) {
 }
 
 void EstimatorFrame::onTaskGridRightClick(wxGridEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   const int row = event.GetRow();
   if (row < 0 || row >= m_taskGrid->GetNumberRows()) {
     return;
@@ -278,11 +284,12 @@ void EstimatorFrame::onTaskGridRightClick(wxGridEvent &event) {
   menu.Append(DELETE_ROW_ACTION, deleteRowLabel);
   const int selection = m_taskGrid->GetPopupMenuSelectionFromUser(menu, event.GetPosition());
   if (selection == DELETE_ROW_ACTION) {
-    m_model->deleteTask(row);
+    model->deleteTask(row);
   }
 }
 
 void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   const int row = event.GetRow();
   if (row < 0 || row >= m_questionGrid->GetNumberRows()) {
     return;
@@ -292,22 +299,24 @@ void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
   menu.Append(DELETE_ROW_ACTION, deleteRowLabel);
   const int selection = m_questionGrid->GetPopupMenuSelectionFromUser(menu, event.GetPosition());
   if (selection == DELETE_ROW_ACTION) {
-    m_model->deleteQuestion(row);
+    model->deleteQuestion(row);
   }
 }
 
 void EstimatorFrame::onNew(wxCommandEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   if (wxMessageBox("Are you sure you want to start a new estimate?", "New", wxYES_NO | wxCENTRE | wxICON_QUESTION, this) == wxYES) {
     m_filename->Clear();
     m_descriptionField->Clear();
     m_hoursField->SetValue(0);
     m_questionField->Clear();
     m_answerField->Clear();
-    m_model->reset();
+    model->reset();
   }
 }
 
 void EstimatorFrame::onOpen(wxCommandEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   wxString openFilePath = wxFileSelector("Open File", "", "", ".json", "JSON files (*.json)|*.json|All files|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_CHANGE_DIR, this);
   if (openFilePath.empty()) {
     return;
@@ -319,7 +328,7 @@ void EstimatorFrame::onOpen(wxCommandEvent &event) {
   }
   wxString contents;
   inputFile.ReadAll(&contents);
-  m_model->fromJson(contents.ToStdString());
+  model->fromJson(contents.ToStdString());
   m_filename->Assign(openFilePath);
 }
 
@@ -342,9 +351,10 @@ void EstimatorFrame::onSaveAs(wxCommandEvent &event) {
 }
 
 bool EstimatorFrame::writeToFile(const wxString &path) {
+  const std::unique_ptr<Model> &model = m_manager->getModel();
   wxFile saveFile;
   saveFile.Create(path, true);
-  if (!saveFile.Write(m_model->toJson())) {
+  if (!saveFile.Write(model->toJson())) {
     wxLogError("Failed to save to '%s'.", path);
     saveFile.Close();
     return false;
@@ -363,6 +373,7 @@ void EstimatorFrame::onExit(wxCommandEvent &event) {
 }
 
 void EstimatorFrame::addTask(wxCommandEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   const std::string description = m_descriptionField->GetValue().Trim().ToStdString();
   const int hours = m_hoursField->GetValue();
   if (description.empty()) {
@@ -373,23 +384,24 @@ void EstimatorFrame::addTask(wxCommandEvent &event) {
     wxMessageBox(nonPositiveHours, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     return;
   }
-  m_model->addTask(std::make_unique<Task>(description, hours));
+  model->addTask(Task(description, hours));
   m_descriptionField->Clear();
   m_hoursField->SetValue(0);
 }
 
 void EstimatorFrame::addQuestion(wxCommandEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
   const std::string question = m_questionField->GetValue().Trim().ToStdString();
   const std::string answer = m_answerField->GetValue().Trim().ToStdString();
   if (question.empty()) {
     wxMessageBox(emptyQuestion, invalidValueTitle, wxOK | wxCENTRE | wxICON_WARNING, this);
     return;
   }
-  m_model->addQuestion(std::make_unique<Question>(question, answer));
+  model->addQuestion(Question(question, answer));
   m_questionField->Clear();
   m_answerField->Clear();
 }
 
 void EstimatorFrame::onBufferChange(wxCommandEvent &event) {
-  m_model->setBuffer(m_bufferField->GetValue());
+  m_manager->getModel()->setBuffer(m_bufferField->GetValue());
 }
