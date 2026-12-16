@@ -341,6 +341,8 @@ void EstimatorFrame::onNew(wxCommandEvent &event) {
     m_questionField->Clear();
     m_answerField->Clear();
     model->reset();
+    m_manager->clearUndoRedo();
+    m_dirty = false;
   }
 }
 
@@ -364,6 +366,7 @@ void EstimatorFrame::onOpen(wxCommandEvent &event) {
     return;
   }
   m_filename->Assign(openFilePath);
+  m_manager->clearUndoRedo();
   m_dirty = false;
 }
 

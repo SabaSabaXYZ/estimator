@@ -82,6 +82,7 @@ class ModelManager : public Subject, public Observer {
     [[nodiscard]] std::unique_ptr<Model> &getModel();
     void undo();
     void redo();
+    void clearUndoRedo();
     [[nodiscard]] bool hasUndo();
     [[nodiscard]] bool hasRedo();
   private:
