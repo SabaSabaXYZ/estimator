@@ -13,6 +13,7 @@ const wxString emptyDescription = "Please enter a non-empty description.";
 const wxString nonPositiveHours = "Please enter a positive hour amount.";
 const wxString emptyQuestion = "Please enter a non-empty question.";
 const wxString deleteRowLabel = "Delete Row";
+const wxString openFileTitle = "Open File";
 const wxString saveFileTitle = "Save File";
 
 wxIMPLEMENT_APP(EstimatorApp);
@@ -345,7 +346,7 @@ void EstimatorFrame::onNew(wxCommandEvent &event) {
 
 void EstimatorFrame::onOpen(wxCommandEvent &event) {
   std::unique_ptr<Model> &model = m_manager->getModel();
-  wxString openFilePath = wxFileSelector("Open File", "", "", ".json", "JSON files (*.json)|*.json|All files|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_CHANGE_DIR, this);
+  wxString openFilePath = wxFileSelector(openFileTitle, "", "", ".json", "JSON files (*.json)|*.json|All files|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_CHANGE_DIR, this);
   if (openFilePath.empty()) {
     return;
   }
@@ -356,7 +357,12 @@ void EstimatorFrame::onOpen(wxCommandEvent &event) {
   }
   wxString contents;
   inputFile.ReadAll(&contents);
-  model->fromJson(contents.ToStdString());
+  try {
+    model->fromJson(contents.ToStdString());
+  } catch (...) {
+    wxMessageBox("Invalid file format.", openFileTitle, wxOK | wxCENTRE | wxICON_ERROR, this);
+    return;
+  }
   m_filename->Assign(openFilePath);
   m_dirty = false;
 }

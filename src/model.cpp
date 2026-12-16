@@ -162,8 +162,8 @@ std::string Model::toText() const {
 
 void Model::fromJson(const std::string &value) {
   using nlohmann::json;
-  preNotify();
   json parsed = json::parse(value);
+  preNotify();
   parsed.get_to(*this);
   notify();
 }
