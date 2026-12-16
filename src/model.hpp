@@ -3,27 +3,27 @@
 
 #include "observer.hpp"
 #include <memory>
+#include <nlohmann/json.hpp>
 #include <stack>
 #include <string>
 #include <vector>
 
 class Serializable {
   public:
-    virtual void fromJson(std::string input) = 0;
-    [[nodiscard]] virtual std::string toJson() const = 0;
     [[nodiscard]] virtual std::string toText() const = 0;
 };
 
 class Task : public Subject, public Serializable {
   public:
     Task(std::string description, unsigned int hours);
+    Task();
     [[nodiscard]] std::string getDescription() const;
     [[nodiscard]] unsigned int getHours() const;
     void setDescription(std::string description);
     void setHours(unsigned int hours);
-    void fromJson(std::string input) override;
-    [[nodiscard]] std::string toJson() const override;
     [[nodiscard]] std::string toText() const override;
+    friend void to_json(nlohmann::json &json, const Task &task);
+    friend void from_json(const nlohmann::json &json, Task &task);
   private:
     std::string m_description;
     unsigned int m_hours;
@@ -32,13 +32,14 @@ class Task : public Subject, public Serializable {
 class Question : public Subject, public Serializable {
   public:
     Question(std::string question, std::string answer);
+    Question();
     [[nodiscard]] std::string getQuestion() const;
     [[nodiscard]] std::string getAnswer() const;
     void setQuestion(std::string question);
     void setAnswer(std::string answer);
-    void fromJson(std::string input) override;
-    [[nodiscard]] std::string toJson() const override;
     [[nodiscard]] std::string toText() const override;
+    friend void to_json(nlohmann::json &json, const Question &question);
+    friend void from_json(const nlohmann::json &json, Question &question);
   private:
     std::string m_question;
     std::string m_answer;
@@ -62,11 +63,13 @@ class Model : public Subject, public Observer, public Serializable {
     void deleteQuestion(int index);
     void setBuffer(unsigned int buffer);
     void reset();
-    void fromJson(std::string input) override;
-    [[nodiscard]] std::string toJson() const override;
     [[nodiscard]] std::string toText() const override;
     [[nodiscard]] unsigned long getSubtotal() const;
     [[nodiscard]] unsigned long getTotal() const;
+    void fromJson(const std::string &value);
+    [[nodiscard]] std::string toJson() const;
+    friend void to_json(nlohmann::json &json, const Model &model);
+    friend void from_json(const nlohmann::json &json, Model &model);
   private:
     std::vector<Task> m_tasks;
     std::vector<Question> m_questions;

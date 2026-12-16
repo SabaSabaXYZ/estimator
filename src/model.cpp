@@ -1,6 +1,5 @@
 #include "model.hpp"
 #include <cmath>
-#include <nlohmann/json.hpp>
 #include <numeric>
 
 ModelManager::ModelManager() : Subject::Subject(), m_undo(std::stack<Model>()), m_redo(std::stack<Model>()), m_current(std::make_unique<Model>()) {
@@ -139,17 +138,6 @@ void Model::reset() {
   notify();
 }
 
-void Model::fromJson(std::string input) {
-  preNotify();
-  using nlohmann::json;
-  notify();
-}
-
-std::string Model::toJson() const {
-  using nlohmann::json;
-  return "";
-}
-
 template<typename T, typename = std::enable_if<std::is_base_of<Serializable, T>::value>>
 const std::string joinAsText(const std::vector<T> &values) {
   std::string result;
@@ -172,7 +160,23 @@ std::string Model::toText() const {
   return result;
 }
 
+void Model::fromJson(const std::string &value) {
+  using nlohmann::json;
+  preNotify();
+  json parsed = json::parse(value);
+  parsed.get_to(*this);
+  notify();
+}
+
+std::string Model::toJson() const {
+  nlohmann::json json = *this;
+  return json.dump(2);
+}
+
 Task::Task(std::string description, unsigned int hours) : Subject::Subject(), m_description(description), m_hours(hours) {
+}
+
+Task::Task() : Subject::Subject(), m_description(""), m_hours(0) {
 }
 
 std::string Task::getDescription() const {
@@ -195,20 +199,14 @@ void Task::setHours(unsigned int hours) {
   notify();
 }
 
-void Task::fromJson(std::string input) {
-  using nlohmann::json;
-}
-
-std::string Task::toJson() const {
-  using nlohmann::json;
-  return "";
-}
-
 std::string Task::toText() const {
   return "- " + m_description + " -> " + std::to_string(m_hours);
 }
 
 Question::Question(std::string question, std::string answer) : Subject::Subject(), m_question(question), m_answer(answer) {
+}
+
+Question::Question() : Subject::Subject(), m_question(""), m_answer("") {
 }
 
 std::string Question::getQuestion() const {
@@ -231,15 +229,44 @@ void Question::setAnswer(std::string answer) {
   notify();
 }
 
-void Question::fromJson(std::string input) {
-  using nlohmann::json;
-}
-
-std::string Question::toJson() const {
-  using nlohmann::json;
-  return "";
-}
-
 std::string Question::toText() const {
   return "Q: " + m_question + "\nA: " + m_answer + "\n";
+}
+
+void to_json(nlohmann::json &json, const Model &model) {
+  json = nlohmann::json {
+    { "buffer", model.m_buffer },
+    { "questionAnswerList", model.m_questions },
+    { "estimationItemList", model.m_tasks }
+  };
+}
+
+void to_json(nlohmann::json &json, const Task &task) {
+  json = nlohmann::json {
+    { "description", task.m_description },
+    { "hours", task.m_hours }
+  };
+}
+
+void to_json(nlohmann::json &json, const Question &question) {
+  json = nlohmann::json {
+    { "question", question.m_question },
+    { "answer", question.m_answer }
+  };
+}
+
+void from_json(const nlohmann::json &json, Model &model) {
+  json.at("buffer").get_to(model.m_buffer);
+  json.at("questionAnswerList").get_to(model.m_questions);
+  json.at("estimationItemList").get_to(model.m_tasks);
+}
+
+void from_json(const nlohmann::json &json, Task &task) {
+  json.at("description").get_to(task.m_description);
+  json.at("hours").get_to(task.m_hours);
+}
+
+void from_json(const nlohmann::json &json, Question &question) {
+  json.at("question").get_to(question.m_question);
+  json.at("answer").get_to(question.m_answer);
 }
