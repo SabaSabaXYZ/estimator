@@ -31,6 +31,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void initializeGeneralLayout();
     void initializeEstimatePane(wxPanel *panel);
     void initializeAnalysisPane(wxPanel *panel);
+    void initializeSummaryPane(wxPanel *panel);
     void onNew(wxCommandEvent &event);
     void onOpen(wxCommandEvent &event);
     void onSave(wxCommandEvent &event);
@@ -49,6 +50,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void updateGrids();
     void updateBuffer();
     void updateUndoRedo();
+    void updateSummary();
     bool writeToFile(const wxString &path);
     std::shared_ptr<ModelManager> m_manager;
     wxSpinCtrl *m_bufferField;
@@ -56,6 +58,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     wxSpinCtrl *m_hoursField;
     wxTextCtrl *m_questionField;
     wxTextCtrl *m_answerField;
+    wxTextCtrl *m_summaryField;
     wxGrid *m_taskGrid;
     wxGrid *m_questionGrid;
     wxFileName *m_filename;
@@ -70,6 +73,7 @@ enum WidgetId {
   HOURS_FIELD,
   QUESTION_FIELD,
   ANSWER_FIELD,
+  SUMMARY_FIELD,
   TASK_CREATE_BUTTON,
   QUESTION_CREATE_BUTTON,
   TASK_TABLE,

@@ -102,10 +102,13 @@ void EstimatorFrame::initializeGeneralLayout() {
   wxNotebook *notebook = new wxNotebook(this, wxID_ANY);
   wxPanel *estimatePanel = new wxPanel(notebook);
   wxPanel *analysisPanel = new wxPanel(notebook);
+  wxPanel *summaryPanel = new wxPanel(notebook);
   initializeEstimatePane(estimatePanel);
   initializeAnalysisPane(analysisPanel);
+  initializeSummaryPane(summaryPanel);
   notebook->AddPage(estimatePanel, "Estimate", true);
   notebook->AddPage(analysisPanel, "Analysis", false);
+  notebook->AddPage(summaryPanel, "Summary", false);
   sizer->Add(notebook, 1, wxEXPAND);
   SetSizerAndFit(sizer);
   Layout();
@@ -179,12 +182,25 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   Bind(wxEVT_COMMAND_BUTTON_CLICKED, &EstimatorFrame::addQuestion, this, QUESTION_CREATE_BUTTON);
 }
 
+void EstimatorFrame::initializeSummaryPane(wxPanel *panel) {
+  wxBoxSizer *panelSizer = new wxBoxSizer(wxVERTICAL);
+  m_summaryField = new wxTextCtrl(panel, SUMMARY_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
+  panelSizer->Add(m_summaryField, 1, wxEXPAND | wxALL, gap);
+  panel->SetSizer(panelSizer);
+}
+
 void EstimatorFrame::update() {
   m_dirty = true;
   updateStatusText();
   updateGrids();
   updateBuffer();
   updateUndoRedo();
+  updateSummary();
+}
+
+void EstimatorFrame::updateSummary() {
+  const std::unique_ptr<Model> &model = m_manager->getModel();
+  m_summaryField->SetValue(model->toText());
 }
 
 void EstimatorFrame::updateUndoRedo() {
