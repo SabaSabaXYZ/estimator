@@ -36,6 +36,8 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void onSave(wxCommandEvent &event);
     void onSaveAs(wxCommandEvent &event);
     void onExit(wxCommandEvent &event);
+    void onUndo(wxCommandEvent &event);
+    void onRedo(wxCommandEvent &event);
     void addTask(wxCommandEvent &event);
     void addQuestion(wxCommandEvent &event);
     void onBufferChange(wxCommandEvent &event);
@@ -46,6 +48,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void updateStatusText();
     void updateGrids();
     void updateBuffer();
+    void updateUndoRedo();
     bool writeToFile(const wxString &path);
     std::shared_ptr<ModelManager> m_manager;
     wxSpinCtrl *m_bufferField;
@@ -56,6 +59,8 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     wxGrid *m_taskGrid;
     wxGrid *m_questionGrid;
     wxFileName *m_filename;
+    wxMenuItem *m_undoItem;
+    wxMenuItem *m_redoItem;
     bool m_dirty;
 };
 

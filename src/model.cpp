@@ -7,6 +7,10 @@ ModelManager::ModelManager() : Subject::Subject(), m_undo(std::stack<Model>()), 
   m_current->subscribe(this);
 }
 
+void ModelManager::preUpdate() {
+  m_undo.push(*m_current);
+}
+
 void ModelManager::update() {
   m_redo = {};
   notify();
@@ -37,11 +41,11 @@ void ModelManager::redo() {
 }
 
 bool ModelManager::hasUndo() {
-  return m_undo.empty();
+  return !m_undo.empty();
 }
 
 bool ModelManager::hasRedo() {
-  return m_redo.empty();
+  return !m_redo.empty();
 }
 
 Model::Model() : Subject::Subject(), m_tasks(std::vector<Task>()), m_questions(std::vector<Question>()), m_buffer(0) {
@@ -49,6 +53,10 @@ Model::Model() : Subject::Subject(), m_tasks(std::vector<Task>()), m_questions(s
 
 void Model::update() {
   notify();
+}
+
+void Model::preUpdate() {
+  preNotify();
 }
 
 unsigned long Model::getSubtotal() const {
@@ -72,12 +80,14 @@ const std::vector<Question> &Model::getQuestions() const {
 }
 
 void Model::addTask(Task task) {
+  preNotify();
   task.subscribe(this);
   m_tasks.push_back(task);
   notify();
 }
 
 void Model::addQuestion(Question question) {
+  preNotify();
   question.subscribe(this);
   m_questions.push_back(question);
   notify();
@@ -104,21 +114,25 @@ void Model::updateAnswer(int index, std::string answer) {
 }
 
 void Model::deleteTask(int index) {
+  preNotify();
   m_tasks.erase(m_tasks.begin() + index);
   notify();
 }
 
 void Model::deleteQuestion(int index) {
+  preNotify();
   m_questions.erase(m_questions.begin() + index);
   notify();
 }
 
 void Model::setBuffer(unsigned int buffer) {
+  preNotify();
   m_buffer = buffer;
   notify();
 }
 
 void Model::reset() {
+  preNotify();
   m_tasks.clear();
   m_questions.clear();
   m_buffer = 0;
@@ -126,6 +140,7 @@ void Model::reset() {
 }
 
 void Model::fromJson(std::string input) {
+  preNotify();
   using nlohmann::json;
   notify();
 }
@@ -151,11 +166,13 @@ unsigned int Task::getHours() const {
 }
 
 void Task::setDescription(std::string description) {
+  preNotify();
   m_description = description;
   notify();
 }
 
 void Task::setHours(unsigned int hours) {
+  preNotify();
   m_hours = hours;
   notify();
 }
@@ -185,11 +202,13 @@ std::string Question::getAnswer() const {
 }
 
 void Question::setQuestion(std::string question) {
+  preNotify();
   m_question = question;
   notify();
 }
 
 void Question::setAnswer(std::string answer) {
+  preNotify();
   m_answer = answer;
   notify();
 }

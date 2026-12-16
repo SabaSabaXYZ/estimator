@@ -6,6 +6,7 @@
 class Observer {
   public:
     virtual void update() = 0;
+    virtual void preUpdate();
 };
 
 class Subject {
@@ -14,6 +15,7 @@ class Subject {
     void subscribe(Observer *observer);
   protected:
     void notify();
+    void preNotify();
   private:
     std::vector<Observer *> m_observers;
 };

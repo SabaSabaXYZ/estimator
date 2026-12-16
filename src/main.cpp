@@ -81,8 +81,8 @@ void EstimatorFrame::initializeMenu() {
   menuFile->AppendSeparator();
   menuFile->Append(wxID_EXIT);
   wxMenu *menuEdit = new wxMenu();
-  menuEdit->Append(wxID_UNDO);
-  menuEdit->Append(wxID_REDO);
+  m_undoItem = menuEdit->Append(wxID_UNDO);
+  m_redoItem = menuEdit->Append(wxID_REDO);
   wxMenuBar *menuBar = new wxMenuBar();
   menuBar->Append(menuFile, "&File");
   menuBar->Append(menuEdit, "&Edit");
@@ -93,6 +93,8 @@ void EstimatorFrame::initializeMenu() {
   Bind(wxEVT_MENU, &EstimatorFrame::onSave, this, wxID_SAVE);
   Bind(wxEVT_MENU, &EstimatorFrame::onSaveAs, this, wxID_SAVEAS);
   Bind(wxEVT_MENU, &EstimatorFrame::onExit, this, wxID_EXIT);
+  Bind(wxEVT_MENU, &EstimatorFrame::onUndo, this, wxID_UNDO);
+  Bind(wxEVT_MENU, &EstimatorFrame::onRedo, this, wxID_REDO);
 }
 
 void EstimatorFrame::initializeGeneralLayout() {
@@ -182,6 +184,12 @@ void EstimatorFrame::update() {
   updateStatusText();
   updateGrids();
   updateBuffer();
+  updateUndoRedo();
+}
+
+void EstimatorFrame::updateUndoRedo() {
+  m_undoItem->Enable(m_manager->hasUndo());
+  m_redoItem->Enable(m_manager->hasRedo());
 }
 
 void EstimatorFrame::updateStatusText() {
@@ -370,6 +378,14 @@ void EstimatorFrame::onExit(wxCommandEvent &event) {
     onSave(event);
   }
   Close(true);
+}
+
+void EstimatorFrame::onUndo(wxCommandEvent &event) {
+  m_manager->undo();
+}
+
+void EstimatorFrame::onRedo(wxCommandEvent &event) {
+  m_manager->redo();
 }
 
 void EstimatorFrame::addTask(wxCommandEvent &event) {

@@ -48,6 +48,7 @@ class Model : public Subject, public Observer, public Serializable {
   public:
     Model();
     void update() override;
+    void preUpdate() override;
     [[nodiscard]] unsigned int getBuffer() const;
     [[nodiscard]] const std::vector<Task> &getTasks() const;
     [[nodiscard]] const std::vector<Question> &getQuestions() const;
@@ -76,6 +77,7 @@ class ModelManager : public Subject, public Observer {
   public:
     ModelManager();
     void update() override;
+    void preUpdate() override;
     [[nodiscard]] std::unique_ptr<Model> &getModel();
     void undo();
     void redo();
