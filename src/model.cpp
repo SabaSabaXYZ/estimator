@@ -50,14 +50,6 @@ bool ModelManager::hasRedo() {
 Model::Model() : Subject::Subject(), m_tasks(std::vector<Task>()), m_questions(std::vector<Question>()), m_buffer(0) {
 }
 
-void Model::update() {
-  notify();
-}
-
-void Model::preUpdate() {
-  preNotify();
-}
-
 unsigned long Model::getSubtotal() const {
   return std::transform_reduce(m_tasks.begin(), m_tasks.end(), 0L, std::plus<unsigned long>(), [](const Task &task) { return static_cast<unsigned long>(task.getHours()); });
 }
@@ -80,36 +72,42 @@ const std::vector<Question> &Model::getQuestions() const {
 
 void Model::addTask(Task task) {
   preNotify();
-  task.subscribe(this);
   m_tasks.push_back(task);
   notify();
 }
 
 void Model::addQuestion(Question question) {
   preNotify();
-  question.subscribe(this);
   m_questions.push_back(question);
   notify();
 }
 
 void Model::updateDescription(int index, std::string description) {
+  preNotify();
   Task &task = m_tasks.at(index);
   task.setDescription(description);
+  notify();
 }
 
 void Model::updateHours(int index, int hours) {
+  preNotify();
   Task &task = m_tasks.at(index);
   task.setHours(hours);
+  notify();
 }
 
 void Model::updateQuestion(int index, std::string question) {
+  preNotify();
   Question &currentQuestion = m_questions.at(index);
   currentQuestion.setQuestion(question);
+  notify();
 }
 
 void Model::updateAnswer(int index, std::string answer) {
+  preNotify();
   Question &currentQuestion = m_questions.at(index);
   currentQuestion.setAnswer(answer);
+  notify();
 }
 
 void Model::deleteTask(int index) {
@@ -173,10 +171,10 @@ std::string Model::toJson() const {
   return json.dump(2);
 }
 
-Task::Task(std::string description, unsigned int hours) : Subject::Subject(), m_description(description), m_hours(hours) {
+Task::Task(std::string description, unsigned int hours) : m_hours(hours) {
 }
 
-Task::Task() : Subject::Subject(), m_description(""), m_hours(0) {
+Task::Task() : m_description(""), m_hours(0) {
 }
 
 std::string Task::getDescription() const {
@@ -188,25 +186,21 @@ unsigned int Task::getHours() const {
 }
 
 void Task::setDescription(std::string description) {
-  preNotify();
   m_description = description;
-  notify();
 }
 
 void Task::setHours(unsigned int hours) {
-  preNotify();
   m_hours = hours;
-  notify();
 }
 
 std::string Task::toText() const {
   return "- " + m_description + " -> " + std::to_string(m_hours);
 }
 
-Question::Question(std::string question, std::string answer) : Subject::Subject(), m_question(question), m_answer(answer) {
+Question::Question(std::string question, std::string answer) : m_question(question), m_answer(answer) {
 }
 
-Question::Question() : Subject::Subject(), m_question(""), m_answer("") {
+Question::Question() : m_question(""), m_answer("") {
 }
 
 std::string Question::getQuestion() const {
@@ -218,15 +212,11 @@ std::string Question::getAnswer() const {
 }
 
 void Question::setQuestion(std::string question) {
-  preNotify();
   m_question = question;
-  notify();
 }
 
 void Question::setAnswer(std::string answer) {
-  preNotify();
   m_answer = answer;
-  notify();
 }
 
 std::string Question::toText() const {
@@ -239,6 +229,16 @@ void to_json(nlohmann::json &json, const Model &model) {
     { "questionAnswerList", model.m_questions },
     { "estimationItemList", model.m_tasks }
   };
+  nlohmann::json questionsJson = json.at("questionAnswerList");
+  nlohmann::json tasksJson = json.at("estimationItemList");
+  for (std::size_t i = 0; i < questionsJson.size(); ++i) {
+    questionsJson.at(i)["id"] = i + 1;
+  }
+  for (std::size_t i = 0; i < tasksJson.size(); ++i) {
+    tasksJson.at(i)["id"] = i + 1;
+  }
+  json["questionAnswerList"] = questionsJson;
+  json["estimationItemList"] = tasksJson;
 }
 
 void to_json(nlohmann::json &json, const Task &task) {

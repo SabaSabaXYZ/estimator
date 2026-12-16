@@ -13,7 +13,7 @@ class Serializable {
     [[nodiscard]] virtual std::string toText() const = 0;
 };
 
-class Task : public Subject, public Serializable {
+class Task : public Serializable {
   public:
     Task(std::string description, unsigned int hours);
     Task();
@@ -29,7 +29,7 @@ class Task : public Subject, public Serializable {
     unsigned int m_hours;
 };
 
-class Question : public Subject, public Serializable {
+class Question : public Serializable {
   public:
     Question(std::string question, std::string answer);
     Question();
@@ -45,11 +45,9 @@ class Question : public Subject, public Serializable {
     std::string m_answer;
 };
 
-class Model : public Subject, public Observer, public Serializable {
+class Model : public Subject, public Serializable {
   public:
     Model();
-    void update() override;
-    void preUpdate() override;
     [[nodiscard]] unsigned int getBuffer() const;
     [[nodiscard]] const std::vector<Task> &getTasks() const;
     [[nodiscard]] const std::vector<Question> &getQuestions() const;
