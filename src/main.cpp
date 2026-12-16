@@ -188,7 +188,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
 
 void EstimatorFrame::initializeSummaryPane(wxPanel *panel) {
   wxBoxSizer *panelSizer = new wxBoxSizer(wxVERTICAL);
-  m_summaryField = new wxTextCtrl(panel, SUMMARY_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
+  m_summaryField = new wxTextCtrl(panel, SUMMARY_FIELD, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_RICH2);
   panelSizer->Add(m_summaryField, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
 }
