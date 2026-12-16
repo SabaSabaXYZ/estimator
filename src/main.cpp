@@ -215,8 +215,8 @@ void EstimatorFrame::updateUndoRedo() {
 
 void EstimatorFrame::updateStatusText() {
   const std::unique_ptr<Model> &model = m_manager->getModel();
-  std::string subtotal = "Subtotal: " + std::to_string(model->getSubtotal());
-  std::string total = "Total: " + std::to_string(model->getTotal());
+  std::string subtotal = "Subtotal: " + std::to_string(model->getSubtotal()) + " hours";
+  std::string total = "Total: " + std::to_string(model->getTotal()) + " hours";
   SetStatusText(subtotal, 0);
   SetStatusText(total, 1);
 }

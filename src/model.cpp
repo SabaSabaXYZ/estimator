@@ -155,8 +155,8 @@ std::string Model::toText() const {
   std::vector<std::string> lines;
   lines.push_back(joinAsText(m_questions));
   lines.push_back(joinAsText(m_tasks));
-  lines.push_back("\nSubtotal: " + std::to_string(getSubtotal()));
-  lines.push_back("Total: " + std::to_string(getTotal()));
+  lines.push_back("\nSubtotal: " + std::to_string(getSubtotal()) + " hours");
+  lines.push_back("Total: " + std::to_string(getTotal()) + " hours");
   std::string result;
   for (char c : lines | std::views::filter([](std::string &str) { return !str.empty(); }) | std::views::join_with(std::string_view("\n"))) {
     result.push_back(c);
