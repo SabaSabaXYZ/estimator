@@ -39,6 +39,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void onExit(wxCommandEvent &event);
     void onUndo(wxCommandEvent &event);
     void onRedo(wxCommandEvent &event);
+    void onAbout(wxCommandEvent &event);
     void addTask(wxCommandEvent &event);
     void addQuestion(wxCommandEvent &event);
     void onBufferChange(wxCommandEvent &event);

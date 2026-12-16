@@ -83,9 +83,12 @@ void EstimatorFrame::initializeMenu() {
   wxMenu *menuEdit = new wxMenu();
   m_undoItem = menuEdit->Append(wxID_UNDO);
   m_redoItem = menuEdit->Append(wxID_REDO);
+  wxMenu *menuHelp = new wxMenu();
+  menuHelp->Append(wxID_ABOUT);
   wxMenuBar *menuBar = new wxMenuBar();
   menuBar->Append(menuFile, "&File");
   menuBar->Append(menuEdit, "&Edit");
+  menuBar->Append(menuHelp, "&Help");
   SetMenuBar(menuBar);
   CreateStatusBar(2);
   Bind(wxEVT_MENU, &EstimatorFrame::onNew, this, wxID_NEW);
@@ -95,6 +98,7 @@ void EstimatorFrame::initializeMenu() {
   Bind(wxEVT_MENU, &EstimatorFrame::onExit, this, wxID_EXIT);
   Bind(wxEVT_MENU, &EstimatorFrame::onUndo, this, wxID_UNDO);
   Bind(wxEVT_MENU, &EstimatorFrame::onRedo, this, wxID_REDO);
+  Bind(wxEVT_MENU, &EstimatorFrame::onAbout, this, wxID_ABOUT);
 }
 
 void EstimatorFrame::initializeGeneralLayout() {
@@ -402,6 +406,10 @@ void EstimatorFrame::onUndo(wxCommandEvent &event) {
 
 void EstimatorFrame::onRedo(wxCommandEvent &event) {
   m_manager->redo();
+}
+
+void EstimatorFrame::onAbout(wxCommandEvent &event) {
+  wxMessageBox("Estimator - Written by Saba Saba", "About Estimator", wxOK | wxCENTRE | wxICON_INFORMATION, this);
 }
 
 void EstimatorFrame::addTask(wxCommandEvent &event) {
