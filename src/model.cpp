@@ -160,9 +160,16 @@ const std::string joinAsText(const std::vector<T> &values) {
 }
 
 std::string Model::toText() const {
-  const std::string questionText = joinAsText(m_questions);
-  const std::string taskText = joinAsText(m_tasks);
-  return questionText + "\n" + taskText + "\nSubtotal: " + std::to_string(getSubtotal()) + "\nTotal: " + std::to_string(getTotal());
+  std::vector<std::string> lines;
+  lines.push_back(joinAsText(m_questions));
+  lines.push_back(joinAsText(m_tasks));
+  lines.push_back("\nSubtotal: " + std::to_string(getSubtotal()));
+  lines.push_back("Total: " + std::to_string(getTotal()));
+  std::string result;
+  for (char c : lines | std::views::filter([](std::string &str) { return !str.empty(); }) | std::views::join_with(std::string_view("\n"))) {
+    result.push_back(c);
+  }
+  return result;
 }
 
 Task::Task(std::string description, unsigned int hours) : Subject::Subject(), m_description(description), m_hours(hours) {
@@ -198,7 +205,7 @@ std::string Task::toJson() const {
 }
 
 std::string Task::toText() const {
-  return "- " + m_description + " → " + std::to_string(m_hours) + "\n";
+  return "- " + m_description + " -> " + std::to_string(m_hours);
 }
 
 Question::Question(std::string question, std::string answer) : Subject::Subject(), m_question(question), m_answer(answer) {

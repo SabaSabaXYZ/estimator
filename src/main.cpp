@@ -200,7 +200,7 @@ void EstimatorFrame::update() {
 
 void EstimatorFrame::updateSummary() {
   const std::unique_ptr<Model> &model = m_manager->getModel();
-  m_summaryField->SetValue(model->toText());
+  m_summaryField->ChangeValue(wxString(model->toText()).Trim());
 }
 
 void EstimatorFrame::updateUndoRedo() {
