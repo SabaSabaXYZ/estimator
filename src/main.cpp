@@ -142,6 +142,9 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   m_taskGrid = new wxGrid(panel, TASK_TABLE);
   m_taskGrid->CreateGrid(0, 2);
   m_taskGrid->DisableDragRowSize();
+  m_taskGrid->DisableDragColSize();
+  m_taskGrid->SetDefaultRenderer(new wxGridCellAutoWrapStringRenderer());
+  m_taskGrid->SetDefaultEditor(new wxGridCellAutoWrapStringEditor());
   m_taskGrid->SetTabBehaviour(wxGrid::Tab_Leave);
   m_taskGrid->SetColLabelValue(0, "Description");
   m_taskGrid->SetColLabelValue(1, "Hours");
@@ -175,6 +178,9 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid = new wxGrid(panel, QUESTION_TABLE);
   m_questionGrid->CreateGrid(0, 2);
   m_questionGrid->DisableDragRowSize();
+  m_questionGrid->DisableDragColSize();
+  m_questionGrid->SetDefaultRenderer(new wxGridCellAutoWrapStringRenderer());
+  m_questionGrid->SetDefaultEditor(new wxGridCellAutoWrapStringEditor());
   m_questionGrid->SetTabBehaviour(wxGrid::Tab_Leave);
   m_questionGrid->SetColLabelValue(0, "Question");
   m_questionGrid->SetColLabelValue(1, "Answer");
@@ -251,6 +257,8 @@ void EstimatorFrame::updateGrids() {
     m_questionGrid->SetCellValue(wxGridCellCoords(i, 0), question.getQuestion());
     m_questionGrid->SetCellValue(wxGridCellCoords(i, 1), question.getAnswer());
   }
+  m_taskGrid->AutoSizeRows(false);
+  m_questionGrid->AutoSizeRows(false);
 }
 
 void EstimatorFrame::updateBuffer() {
