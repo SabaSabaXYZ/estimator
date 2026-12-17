@@ -47,6 +47,7 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     void onQuestionCellChange(wxGridEvent &event);
     void onTaskGridRightClick(wxGridEvent &event);
     void onQuestionGridRightClick(wxGridEvent &event);
+    void onClosing(wxCloseEvent &event);
     void updateStatusText();
     void updateGrids();
     void updateBuffer();

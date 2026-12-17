@@ -68,6 +68,7 @@ EstimatorFrame::EstimatorFrame() : wxFrame(NULL, wxID_ANY, "Estimator"), m_manag
   m_manager->subscribe(this);
   initializeMenu();
   initializeGeneralLayout();
+  Bind(wxEVT_CLOSE_WINDOW, &EstimatorFrame::onClosing, this);
   update();
   m_dirty = false;
 }
@@ -405,10 +406,7 @@ bool EstimatorFrame::writeToFile(const wxString &path) {
 }
 
 void EstimatorFrame::onExit(wxCommandEvent &event) {
-  if (m_dirty && wxMessageBox("You have unsaved changes. Would you like to save them?", "Unsaved Changes", wxYES_NO | wxCENTRE | wxICON_EXCLAMATION, this) == wxYES) {
-    onSave(event);
-  }
-  Close(true);
+  Close(false);
 }
 
 void EstimatorFrame::onUndo(wxCommandEvent &event) {
@@ -455,4 +453,12 @@ void EstimatorFrame::addQuestion(wxCommandEvent &event) {
 
 void EstimatorFrame::onBufferChange(wxCommandEvent &event) {
   m_manager->getModel()->setBuffer(m_bufferField->GetValue());
+}
+
+void EstimatorFrame::onClosing(wxCloseEvent &event) {
+  if (m_dirty && wxMessageBox("You have unsaved changes that may be lost. Are you sure you want to close the application?", "Unsaved Changes", wxYES_NO | wxCENTRE | wxICON_EXCLAMATION, this) == wxNO) {
+    event.Veto();
+    return;
+  }
+  event.Skip();
 }
