@@ -185,7 +185,7 @@ std::string Model::toJson() const {
   return json.dump(2);
 }
 
-Task::Task(std::string description, unsigned int hours) : m_hours(hours) {
+Task::Task(std::string description, unsigned int hours) : m_description(description), m_hours(hours) {
 }
 
 Task::Task() : m_description(""), m_hours(0) {
