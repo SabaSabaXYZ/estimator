@@ -1,7 +1,7 @@
 CMAKE ?= $$(which cmake)
 OUTPUT_WINDOWS = dist-windows
 OUTPUT_LINUX = dist-linux
-BUILD_TYPE = Debug
+BUILD_TYPE = Release
 
 .PHONY: all clean windows linux
 
