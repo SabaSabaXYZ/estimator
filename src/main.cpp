@@ -141,7 +141,6 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   addTaskFieldSetSizer->Add(addTaskGridBagSizer, 1, wxEXPAND);
   m_taskGrid = new wxGrid(panel, TASK_TABLE);
   m_taskGrid->CreateGrid(0, 2);
-  m_taskGrid->DisableDragRowSize();
   m_taskGrid->DisableDragColSize();
   m_taskGrid->SetDefaultRenderer(new wxGridCellAutoWrapStringRenderer());
   m_taskGrid->SetDefaultEditor(new wxGridCellAutoWrapStringEditor());
@@ -177,7 +176,6 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   addQuestionFieldSetSizer->Add(addQuestionGridBagSizer, 1, wxEXPAND);
   m_questionGrid = new wxGrid(panel, QUESTION_TABLE);
   m_questionGrid->CreateGrid(0, 2);
-  m_questionGrid->DisableDragRowSize();
   m_questionGrid->DisableDragColSize();
   m_questionGrid->SetDefaultRenderer(new wxGridCellAutoWrapStringRenderer());
   m_questionGrid->SetDefaultEditor(new wxGridCellAutoWrapStringEditor());
