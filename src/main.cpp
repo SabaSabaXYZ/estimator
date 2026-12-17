@@ -216,10 +216,9 @@ void EstimatorFrame::updateUndoRedo() {
 void EstimatorFrame::updateStatusText() {
   const std::unique_ptr<Model> &model = m_manager->getModel();
   SetStatusText("File: " + m_filename->GetFullName(), 0);
-  std::string total = "Total: " + std::to_string(model->getTotal()) + " hours";
-  std::string subtotal = "Subtotal: " + std::to_string(model->getSubtotal()) + " hours";
-  SetStatusText(subtotal, 1);
-  SetStatusText(total, 2);
+  SetStatusText("Subtotal: " + std::to_string(model->getSubtotal()) + " hours", 1);
+  SetStatusText("Total: " + std::to_string(model->getTotal()) + " hours", 2);
+  SetStatusText("Analysis Completion: " + std::to_string(model->getAnalysisCompletion()) + "%", 3);
 }
 
 void EstimatorFrame::updateGrids() {

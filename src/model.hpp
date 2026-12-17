@@ -64,6 +64,7 @@ class Model : public Subject, public Serializable {
     [[nodiscard]] std::string toText() const override;
     [[nodiscard]] unsigned long getSubtotal() const;
     [[nodiscard]] unsigned long getTotal() const;
+    [[nodiscard]] unsigned int getAnalysisCompletion() const;
     void fromJson(const std::string &value);
     [[nodiscard]] std::string toJson() const;
     friend void to_json(nlohmann::json &json, const Model &model);

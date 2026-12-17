@@ -64,6 +64,14 @@ unsigned long Model::getTotal() const {
   return std::ceil(getSubtotal() * (1.0 + static_cast<double>(m_buffer) / 100.0));
 }
 
+unsigned int Model::getAnalysisCompletion() const {
+  if (m_questions.empty()) {
+    return 100;
+  }
+  unsigned int answeredQuestions = std::accumulate(m_questions.begin(), m_questions.end(), 0, [](unsigned int acc, const Question &question) { return acc + (question.getAnswer().empty() ? 0 : 1); });
+  return (100 * answeredQuestions) / m_questions.size();
+}
+
 unsigned int Model::getBuffer() const {
   return m_buffer;
 }
