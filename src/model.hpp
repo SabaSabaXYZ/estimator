@@ -81,15 +81,18 @@ class ModelManager : public Subject, public Observer {
     void update() override;
     void preUpdate() override;
     [[nodiscard]] std::unique_ptr<Model> &getModel();
+    [[nodiscard]] bool isDirty() const;
     void undo();
     void redo();
     void clearUndoRedo();
-    [[nodiscard]] bool hasUndo();
-    [[nodiscard]] bool hasRedo();
+    void markClean();
+    [[nodiscard]] bool hasUndo() const;
+    [[nodiscard]] bool hasRedo() const;
   private:
     std::stack<Model> m_undo;
     std::stack<Model> m_redo;
     std::unique_ptr<Model> m_current;
+    bool m_dirty;
 };
 
 #endif

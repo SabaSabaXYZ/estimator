@@ -14,15 +14,13 @@
 #include <wx/grid.h>
 #include <wx/spinctrl.h>
 
-#include <memory>
-
 class EstimatorApp : public wxApp {
   public:
     virtual bool OnInit() override;
     virtual bool OnExceptionInMainLoop() override;
 };
 
-class EstimatorFrame : public wxFrame, public Observer, public std::enable_shared_from_this<EstimatorFrame> {
+class EstimatorFrame : public wxFrame, public Observer {
   public:
     EstimatorFrame();
     void update() override;
@@ -66,7 +64,6 @@ class EstimatorFrame : public wxFrame, public Observer, public std::enable_share
     wxFileName *m_filename;
     wxMenuItem *m_undoItem;
     wxMenuItem *m_redoItem;
-    bool m_dirty;
 };
 
 enum WidgetId {

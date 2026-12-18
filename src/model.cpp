@@ -2,7 +2,7 @@
 #include <cmath>
 #include <numeric>
 
-ModelManager::ModelManager() : Subject::Subject(), m_undo(std::stack<Model>()), m_redo(std::stack<Model>()), m_current(std::make_unique<Model>()) {
+ModelManager::ModelManager() : Subject::Subject(), m_undo(std::stack<Model>()), m_redo(std::stack<Model>()), m_current(std::make_unique<Model>()), m_dirty(false) {
   m_current->subscribe(this);
 }
 
@@ -12,11 +12,16 @@ void ModelManager::preUpdate() {
 
 void ModelManager::update() {
   m_redo = {};
+  m_dirty = true;
   notify();
 }
 
 std::unique_ptr<Model> &ModelManager::getModel() {
   return m_current;
+}
+
+bool ModelManager::isDirty() const {
+  return m_dirty;
 }
 
 void ModelManager::undo() {
@@ -26,6 +31,7 @@ void ModelManager::undo() {
   m_redo.push(*m_current);
   m_current = std::make_unique<Model>(m_undo.top());
   m_undo.pop();
+  m_dirty = true;
   notify();
 }
 
@@ -36,20 +42,26 @@ void ModelManager::redo() {
   m_undo.push(*m_current);
   m_current = std::make_unique<Model>(m_redo.top());
   m_redo.pop();
+  m_dirty = true;
   notify();
 }
 
 void ModelManager::clearUndoRedo() {
   m_undo = {};
   m_redo = {};
+  m_dirty = false;
   notify();
 }
 
-bool ModelManager::hasUndo() {
+void ModelManager::markClean() {
+  m_dirty = false;
+}
+
+bool ModelManager::hasUndo() const {
   return !m_undo.empty();
 }
 
-bool ModelManager::hasRedo() {
+bool ModelManager::hasRedo() const {
   return !m_redo.empty();
 }
 
