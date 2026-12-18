@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.28.3)
-project(Estimator LANGUAGES CXX)
+if(TUI)
+  project(estimator-tui LANGUAGES CXX)
+else()
+  project(Estimator LANGUAGES CXX)
+endif()
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
