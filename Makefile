@@ -20,6 +20,7 @@ wintui:
 lintui:
 	$(CMAKE) -B $(OUTPUT_LINUX_TUI) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DTUI=1
 	$(CMAKE) --build $(OUTPUT_LINUX_TUI) -j$$(nproc)
+	ln -sf $(OUTPUT_LINUX_TUI)/compile_commands.json compile_commands.json
 
 windows:
 	$(CMAKE) -B $(OUTPUT_WINDOWS) -DCMAKE_TOOLCHAIN_FILE=mingw_w64.cmake -DCMAKE_BUILD_TYPE=$(BUILD_TYPE)
@@ -28,7 +29,6 @@ windows:
 linux:
 	$(CMAKE) -B $(OUTPUT_LINUX) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE)
 	$(CMAKE) --build $(OUTPUT_LINUX) -j$$(nproc)
-	ln -sf $(OUTPUT_LINUX)/compile_commands.json compile_commands.json
 
 clean:
 	rm -rf $(OUTPUT_WINDOWS) $(OUTPUT_LINUX) $(OUTPUT_WINDOWS_TUI) $(OUTPUT_LINUX_TUI)
