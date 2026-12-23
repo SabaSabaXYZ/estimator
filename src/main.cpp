@@ -255,6 +255,8 @@ void EstimatorFrame::updateGrids() {
   }
   m_taskGrid->AutoSizeRows(false);
   m_questionGrid->AutoSizeRows(false);
+  m_taskGrid->Enable(!tasks.empty());
+  m_questionGrid->Enable(!questions.empty());
 }
 
 void EstimatorFrame::updateBuffer() {
