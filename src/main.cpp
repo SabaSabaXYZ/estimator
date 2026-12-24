@@ -18,25 +18,6 @@ const wxString saveFileTitle = "Save File";
 
 wxIMPLEMENT_APP(EstimatorApp);
 
-void resizeGrid(wxSizeEvent &event) {
-  wxGrid *grid = wxDynamicCast(event.GetEventObject(), wxGrid);
-  if (!grid) {
-    event.Skip();
-    return;
-  }
-  int totalWidth = grid->GetClientSize().GetWidth();
-  int rowLabelWidth = grid->GetRowLabelSize();
-  int availableWidth = totalWidth - rowLabelWidth;
-  int columnCount = grid->GetNumberCols();
-  if (columnCount > 0 && availableWidth > 0) {
-    int columnWidth = availableWidth / columnCount;
-    for (int i = 0; i < columnCount; ++i) {
-      grid->SetColSize(i, columnWidth);
-    }
-  }
-  event.Skip();
-}
-
 bool EstimatorApp::OnInit() {
   try {
     wxApp::SetAppearance(Appearance::System);
@@ -147,7 +128,7 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   m_taskGrid->SetColLabelValue(0, "Description");
   m_taskGrid->SetColLabelValue(1, "Hours");
   m_taskGrid->SetColFormatNumber(1);
-  m_taskGrid->Bind(wxEVT_SIZE, &resizeGrid);
+  m_taskGrid->Bind(wxEVT_SIZE, &EstimatorFrame::resizeGrid, this);
   m_taskGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onTaskCellChange, this);
   m_taskGrid->Bind(wxEVT_GRID_CELL_RIGHT_CLICK, &EstimatorFrame::onTaskGridRightClick, this);
   m_taskGrid->Bind(wxEVT_GRID_LABEL_RIGHT_CLICK, &EstimatorFrame::onTaskGridRightClick, this);
@@ -181,7 +162,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid->SetTabBehaviour(wxGrid::Tab_Leave);
   m_questionGrid->SetColLabelValue(0, "Question");
   m_questionGrid->SetColLabelValue(1, "Answer");
-  m_questionGrid->Bind(wxEVT_SIZE, &resizeGrid);
+  m_questionGrid->Bind(wxEVT_SIZE, &EstimatorFrame::resizeGrid, this);
   m_questionGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onQuestionCellChange, this);
   m_questionGrid->Bind(wxEVT_GRID_CELL_RIGHT_CLICK, &EstimatorFrame::onQuestionGridRightClick, this);
   m_questionGrid->Bind(wxEVT_GRID_LABEL_RIGHT_CLICK, &EstimatorFrame::onQuestionGridRightClick, this);
@@ -337,6 +318,26 @@ void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
   if (selection == DELETE_ROW_ACTION) {
     model->deleteQuestion(row);
   }
+}
+
+void EstimatorFrame::resizeGrid(wxSizeEvent &event) {
+  wxGrid *grid = wxDynamicCast(event.GetEventObject(), wxGrid);
+  if (!grid) {
+    event.Skip();
+    return;
+  }
+  int totalWidth = grid->GetClientSize().GetWidth();
+  int rowLabelWidth = grid->GetRowLabelSize();
+  int availableWidth = totalWidth - rowLabelWidth;
+  int columnCount = grid->GetNumberCols();
+  if (columnCount > 0 && availableWidth > 0) {
+    int columnWidth = availableWidth / columnCount;
+    for (int i = 0; i < columnCount; ++i) {
+      grid->SetColSize(i, columnWidth);
+    }
+  }
+  grid->AutoSizeRows(false);
+  event.Skip();
 }
 
 void EstimatorFrame::onNew(wxCommandEvent &event) {

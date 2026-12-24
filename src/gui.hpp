@@ -51,6 +51,7 @@ class EstimatorFrame : public wxFrame, public Observer {
     void updateBuffer();
     void updateUndoRedo();
     void updateSummary();
+    void resizeGrid(wxSizeEvent &event);
     bool writeToFile(const wxString &path);
     std::shared_ptr<ModelManager> m_manager;
     wxSpinCtrl *m_bufferField;
