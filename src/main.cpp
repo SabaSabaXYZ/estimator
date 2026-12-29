@@ -122,6 +122,7 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   m_taskGrid = new wxGrid(panel, TASK_TABLE);
   m_taskGrid->CreateGrid(0, 2);
   m_taskGrid->DisableDragColSize();
+  m_taskGrid->EnableDragRowMove();
   m_taskGrid->SetDefaultRenderer(new wxGridCellAutoWrapStringRenderer());
   m_taskGrid->SetDefaultEditor(new wxGridCellAutoWrapStringEditor());
   m_taskGrid->SetTabBehaviour(wxGrid::Tab_Leave);
@@ -132,6 +133,7 @@ void EstimatorFrame::initializeEstimatePane(wxPanel *panel) {
   m_taskGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onTaskCellChange, this);
   m_taskGrid->Bind(wxEVT_GRID_CELL_RIGHT_CLICK, &EstimatorFrame::onTaskGridRightClick, this);
   m_taskGrid->Bind(wxEVT_GRID_LABEL_RIGHT_CLICK, &EstimatorFrame::onTaskGridRightClick, this);
+  m_taskGrid->Bind(wxEVT_GRID_ROW_MOVE, &EstimatorFrame::onTaskGridRowMove, this);
   panelSizer->Add(generalFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(addTaskFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_taskGrid, 1, wxEXPAND | wxALL, gap);
@@ -157,6 +159,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid = new wxGrid(panel, QUESTION_TABLE);
   m_questionGrid->CreateGrid(0, 2);
   m_questionGrid->DisableDragColSize();
+  m_questionGrid->EnableDragRowMove();
   m_questionGrid->SetDefaultRenderer(new wxGridCellAutoWrapStringRenderer());
   m_questionGrid->SetDefaultEditor(new wxGridCellAutoWrapStringEditor());
   m_questionGrid->SetTabBehaviour(wxGrid::Tab_Leave);
@@ -166,6 +169,7 @@ void EstimatorFrame::initializeAnalysisPane(wxPanel *panel) {
   m_questionGrid->Bind(wxEVT_GRID_CELL_CHANGED, &EstimatorFrame::onQuestionCellChange, this);
   m_questionGrid->Bind(wxEVT_GRID_CELL_RIGHT_CLICK, &EstimatorFrame::onQuestionGridRightClick, this);
   m_questionGrid->Bind(wxEVT_GRID_LABEL_RIGHT_CLICK, &EstimatorFrame::onQuestionGridRightClick, this);
+  m_questionGrid->Bind(wxEVT_GRID_ROW_MOVE, &EstimatorFrame::onQuestionGridRowMove, this);
   panelSizer->Add(addQuestionFieldSetSizer, 0, wxEXPAND | wxALL, gap);
   panelSizer->Add(m_questionGrid, 1, wxEXPAND | wxALL, gap);
   panel->SetSizer(panelSizer);
@@ -318,6 +322,22 @@ void EstimatorFrame::onQuestionGridRightClick(wxGridEvent &event) {
   if (selection == DELETE_ROW_ACTION) {
     model->deleteQuestion(row);
   }
+}
+
+void EstimatorFrame::onTaskGridRowMove(wxGridEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
+  const int from = event.GetRow();
+  const int to = event.GetNewRow();
+  model->moveTask(from, to);
+  event.Veto();
+}
+
+void EstimatorFrame::onQuestionGridRowMove(wxGridEvent &event) {
+  std::unique_ptr<Model> &model = m_manager->getModel();
+  const int from = event.GetRow();
+  const int to = event.GetNewRow();
+  model->moveQuestion(from, to);
+  event.Veto();
 }
 
 void EstimatorFrame::resizeGrid(wxSizeEvent &event) {

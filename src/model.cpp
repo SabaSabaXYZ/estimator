@@ -1,4 +1,5 @@
 #include "model.hpp"
+#include <algorithm>
 #include <cmath>
 #include <numeric>
 
@@ -108,41 +109,41 @@ void Model::addQuestion(Question question) {
   notify();
 }
 
-void Model::updateDescription(int index, std::string description) {
+void Model::updateDescription(std::size_t index, std::string description) {
   preNotify();
   Task &task = m_tasks.at(index);
   task.setDescription(description);
   notify();
 }
 
-void Model::updateHours(int index, int hours) {
+void Model::updateHours(std::size_t index, int hours) {
   preNotify();
   Task &task = m_tasks.at(index);
   task.setHours(hours);
   notify();
 }
 
-void Model::updateQuestion(int index, std::string question) {
+void Model::updateQuestion(std::size_t index, std::string question) {
   preNotify();
   Question &currentQuestion = m_questions.at(index);
   currentQuestion.setQuestion(question);
   notify();
 }
 
-void Model::updateAnswer(int index, std::string answer) {
+void Model::updateAnswer(std::size_t index, std::string answer) {
   preNotify();
   Question &currentQuestion = m_questions.at(index);
   currentQuestion.setAnswer(answer);
   notify();
 }
 
-void Model::deleteTask(int index) {
+void Model::deleteTask(std::size_t index) {
   preNotify();
   m_tasks.erase(m_tasks.begin() + index);
   notify();
 }
 
-void Model::deleteQuestion(int index) {
+void Model::deleteQuestion(std::size_t index) {
   preNotify();
   m_questions.erase(m_questions.begin() + index);
   notify();
@@ -195,6 +196,30 @@ void Model::fromJson(const std::string &value) {
 std::string Model::toJson() const {
   nlohmann::json json = *this;
   return json.dump(2);
+}
+
+template<typename T>
+void moveValue(std::vector<T> &vec, std::size_t from, std::size_t to) {
+  if (from == to || from >= vec.size() || to >= vec.size()) {
+    return;
+  }
+  if (from < to) {
+    std::rotate(vec.begin() + from, vec.begin() + from + 1, vec.begin() + to + 1);
+  } else {
+    std::rotate(vec.begin() + to, vec.begin() + from, vec.begin() + from + 1);
+  }
+}
+
+void Model::moveTask(std::size_t from, std::size_t to) {
+  preNotify();
+  moveValue(m_tasks, from, to);
+  notify();
+}
+
+void Model::moveQuestion(std::size_t from, std::size_t to) {
+  preNotify();
+  moveValue(m_questions, from, to);
+  notify();
 }
 
 Task::Task(std::string description, unsigned int hours) : m_description(description), m_hours(hours) {

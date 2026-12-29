@@ -45,6 +45,8 @@ class EstimatorFrame : public wxFrame, public Observer {
     void onQuestionCellChange(wxGridEvent &event);
     void onTaskGridRightClick(wxGridEvent &event);
     void onQuestionGridRightClick(wxGridEvent &event);
+    void onTaskGridRowMove(wxGridEvent &event);
+    void onQuestionGridRowMove(wxGridEvent &event);
     void onClosing(wxCloseEvent &event);
     void updateStatusText();
     void updateGrids();
